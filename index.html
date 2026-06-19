@@ -1,0 +1,2914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMGT Validation Framework</title>
+<style>
+/* ========== CSS Custom Properties ========== */
+:root {
+  /* Hanze branding */
+  --hanze-orange: #E87722;
+  --hanze-blue: #1D3557;
+  --white: #ffffff;
+  --light-gray: #f8f9fa;
+  --medium-gray: #e9ecef;
+  --border-gray: #dee2e6;
+  --text-color: #333333;
+  --text-muted: #6c757d;
+
+  /* CILO colors */
+  --cilo-a: #2E86AB;
+  --cilo-b: #2D6A4F;
+  --cilo-c: #7B2D8E;
+  --cilo-d: #C4621A;
+  --cilo-e: #1A8A7D;
+  --cilo-f: #B5332E;
+
+  /* Score colors */
+  --score-0: #dc3545;
+  --score-1: #fd7e14;
+  --score-2: #8bc34a;
+  --score-3: #28a745;
+  --score-4: #155724;
+
+  /* Layout */
+  --sidebar-width: 280px;
+  --header-height: auto;
+
+  /* Shadows */
+  --card-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  --card-shadow-hover: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+/* ========== Reset & Base ========== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px;
+}
+
+body {
+  font-family: Aptos, Calibri, 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-color);
+  background: var(--light-gray);
+}
+
+/* ========== Header ========== */
+.site-header {
+  background: linear-gradient(135deg, var(--hanze-blue) 0%, #264b7a 100%);
+  color: var(--white);
+  padding: 2rem 2rem 2rem calc(var(--sidebar-width) + 2rem);
+  position: relative;
+}
+
+.site-header h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+  letter-spacing: -0.02em;
+}
+
+.site-header .subtitle {
+  font-size: 1rem;
+  opacity: 0.85;
+  font-weight: 400;
+  margin-bottom: 0.6rem;
+}
+
+.version-badge {
+  display: inline-block;
+  background: var(--hanze-orange);
+  color: var(--white);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+}
+
+/* ========== Sidebar Navigation ========== */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  background: var(--white);
+  border-right: 1px solid var(--border-gray);
+  overflow-y: auto;
+  z-index: 100;
+  padding-top: 1rem;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+}
+
+.sidebar-brand {
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--border-gray);
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-brand .logo-text {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--hanze-blue);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sidebar-brand .logo-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.sidebar nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar nav > ul > li {
+  border-bottom: 1px solid var(--medium-gray);
+}
+
+.sidebar nav a {
+  display: block;
+  padding: 0.55rem 1.25rem;
+  color: var(--text-color);
+  text-decoration: none;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  transition: background 0.2s, color 0.2s, border-left 0.2s;
+  border-left: 3px solid transparent;
+}
+
+.sidebar nav a:hover {
+  background: var(--light-gray);
+  color: var(--hanze-orange);
+}
+
+.sidebar nav a.active {
+  background: #fff5eb;
+  color: var(--hanze-orange);
+  border-left-color: var(--hanze-orange);
+  font-weight: 600;
+}
+
+.sidebar nav .sub-items {
+  padding-left: 0.5rem;
+}
+
+.sidebar nav .sub-items a {
+  font-size: 0.78rem;
+  padding: 0.35rem 1.25rem 0.35rem 1.75rem;
+  color: var(--text-muted);
+}
+
+.sidebar nav .sub-items a:hover,
+.sidebar nav .sub-items a.active {
+  color: var(--hanze-orange);
+}
+
+/* Hamburger menu */
+.hamburger {
+  display: none;
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 200;
+  background: var(--hanze-blue);
+  color: var(--white);
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  cursor: pointer;
+  font-size: 1.3rem;
+  line-height: 1;
+  box-shadow: var(--card-shadow);
+}
+
+.hamburger:hover {
+  background: var(--hanze-orange);
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.4);
+  z-index: 90;
+}
+
+/* ========== Search Box ========== */
+.search-container {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-gray);
+}
+
+.search-container input {
+  width: 100%;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border-gray);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-container input:focus {
+  border-color: var(--hanze-orange);
+  box-shadow: 0 0 0 2px rgba(232, 119, 34, 0.15);
+}
+
+.search-container input::placeholder {
+  color: #adb5bd;
+}
+
+.search-result-count {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  padding: 0.25rem 0 0;
+  display: none;
+}
+
+/* ========== Main Content ========== */
+.main-content {
+  margin-left: var(--sidebar-width);
+  padding: 2rem 2.5rem 4rem;
+  max-width: 960px;
+}
+
+/* ========== Sections ========== */
+.section {
+  background: var(--white);
+  border-radius: 10px;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 1.5rem;
+  padding: 2rem;
+  transition: box-shadow 0.2s;
+}
+
+.section:hover {
+  box-shadow: var(--card-shadow-hover);
+}
+
+.section h2 {
+  font-size: 1.45rem;
+  color: var(--hanze-blue);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--hanze-orange);
+}
+
+.section h3 {
+  font-size: 1.15rem;
+  color: var(--hanze-blue);
+  margin: 1.5rem 0 0.6rem;
+}
+
+.section h4 {
+  font-size: 1rem;
+  color: var(--hanze-orange);
+  margin: 1.2rem 0 0.5rem;
+}
+
+p {
+  margin-bottom: 0.8rem;
+}
+
+strong {
+  font-weight: 600;
+}
+
+/* ========== Collapsible Details ========== */
+details {
+  border: 1px solid var(--border-gray);
+  border-radius: 8px;
+  margin: 0.75rem 0;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+
+details:hover {
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+details[open] {
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+summary {
+  padding: 0.85rem 1.15rem;
+  background: var(--light-gray);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--hanze-blue);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+summary::-webkit-details-marker { display: none; }
+summary::marker { display: none; content: ''; }
+
+summary::before {
+  content: '\25B6';
+  font-size: 0.65rem;
+  transition: transform 0.25s ease;
+  color: var(--hanze-orange);
+  flex-shrink: 0;
+}
+
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+summary:hover {
+  background: var(--medium-gray);
+}
+
+details .details-content {
+  padding: 1rem 1.25rem;
+}
+
+/* CILO-colored details */
+details.cilo-card {
+  border-left: 4px solid var(--cilo-color, var(--border-gray));
+}
+
+details.cilo-card summary {
+  border-left: none;
+}
+
+details.cilo-a { --cilo-color: var(--cilo-a); }
+details.cilo-b { --cilo-color: var(--cilo-b); }
+details.cilo-c { --cilo-color: var(--cilo-c); }
+details.cilo-d { --cilo-color: var(--cilo-d); }
+details.cilo-e { --cilo-color: var(--cilo-e); }
+details.cilo-f { --cilo-color: var(--cilo-f); }
+
+details.cilo-card summary .cilo-badge {
+  display: inline-block;
+  background: var(--cilo-color);
+  color: var(--white);
+  padding: 0.15rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+/* ========== Tables ========== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.88rem;
+}
+
+th, td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border: 1px solid var(--border-gray);
+}
+
+th {
+  background: var(--hanze-blue);
+  color: var(--white);
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+tr:nth-child(even) {
+  background: var(--light-gray);
+}
+
+tr:hover {
+  background: #fff5eb;
+}
+
+/* Coverage matrix cells */
+.cell-covered {
+  background: #d4edda !important;
+  color: #155724;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cell-weak {
+  background: #fff3cd !important;
+  color: #856404;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cell-missing {
+  background: #e9ecef !important;
+  color: #868e96;
+  text-align: center;
+}
+
+.cell-unknown {
+  background: #cfe2ff !important;
+  color: #084298;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ========== Score Scale Visual ========== */
+.score-scale {
+  display: flex;
+  gap: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 1rem 0;
+  box-shadow: var(--card-shadow);
+}
+
+.score-bar {
+  flex: 1;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  color: var(--white);
+  font-weight: 600;
+  font-size: 0.82rem;
+  position: relative;
+}
+
+.score-bar .score-num {
+  display: block;
+  font-size: 1.4rem;
+  margin-bottom: 0.2rem;
+}
+
+.score-bar .score-label {
+  font-size: 0.72rem;
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+/* ========== Lists ========== */
+ul, ol {
+  margin: 0.5rem 0 1rem 1.5rem;
+}
+
+li {
+  margin-bottom: 0.3rem;
+}
+
+li::marker {
+  color: var(--hanze-orange);
+}
+
+/* ========== Info boxes ========== */
+.info-box {
+  background: #e3f2fd;
+  border-left: 4px solid var(--hanze-blue);
+  padding: 0.85rem 1rem;
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.info-box.warning {
+  background: #fff8e1;
+  border-left-color: var(--hanze-orange);
+}
+
+.info-box.important {
+  background: #fce4ec;
+  border-left-color: var(--score-0);
+}
+
+.info-box strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+/* ========== CILO color indicators ========== */
+.cilo-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}
+
+.cilo-pill {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 4px;
+  color: var(--white);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+/* ========== DO/DON'T columns ========== */
+.do-dont {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.do-col, .dont-col {
+  padding: 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.do-col {
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+}
+
+.dont-col {
+  background: #fce4ec;
+  border: 1px solid #f5c6cb;
+}
+
+.do-col h4, .dont-col h4 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+.do-col h4 { color: #155724; }
+.dont-col h4 { color: #721c24; }
+
+/* ========== Back to Top ========== */
+.back-to-top {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 44px;
+  height: 44px;
+  background: var(--hanze-orange);
+  color: var(--white);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s, background 0.2s;
+  z-index: 50;
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.back-to-top:hover {
+  background: var(--hanze-blue);
+}
+
+/* ========== STARRT badges ========== */
+.starrt-badge {
+  display: inline-block;
+  background: var(--hanze-blue);
+  color: var(--white);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 28px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  margin-right: 0.4rem;
+  flex-shrink: 0;
+}
+
+.starrt-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.starrt-item .starrt-badge {
+  margin-top: 0.15rem;
+}
+
+/* ========== Level indicators ========== */
+.level-row {
+  display: flex;
+  gap: 1rem;
+  margin: 0.5rem 0;
+}
+
+.level-indicator {
+  padding: 0.15rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--medium-gray);
+  color: var(--text-muted);
+}
+
+.level-indicator.active {
+  background: var(--hanze-orange);
+  color: var(--white);
+}
+
+/* ========== Highlight for search ========== */
+mark.search-highlight {
+  background: #fff176;
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.section.search-hidden {
+  display: none;
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 900px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay.active {
+    display: block;
+  }
+
+  .hamburger {
+    display: block;
+  }
+
+  .site-header {
+    padding: 1.5rem;
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding: 1rem;
+  }
+
+  .section {
+    padding: 1.25rem;
+  }
+
+  .do-dont {
+    grid-template-columns: 1fr;
+  }
+
+  .score-scale {
+    flex-direction: column;
+  }
+
+  table {
+    font-size: 0.78rem;
+  }
+
+  th, td {
+    padding: 0.4rem 0.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-header h1 {
+    font-size: 1.3rem;
+  }
+
+  .section h2 {
+    font-size: 1.2rem;
+  }
+}
+
+/* ========== Print Styles ========== */
+@media print {
+  .sidebar,
+  .hamburger,
+  .sidebar-overlay,
+  .back-to-top,
+  .search-container {
+    display: none !important;
+  }
+
+  .site-header {
+    padding-left: 2rem;
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .section {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    page-break-inside: avoid;
+  }
+
+  details {
+    open: true;
+  }
+
+  details .details-content {
+    display: block !important;
+  }
+
+  details summary::before {
+    display: none;
+  }
+
+  .section.search-hidden {
+    display: block !important;
+  }
+
+  body {
+    background: white;
+    font-size: 11pt;
+  }
+
+  a {
+    color: var(--hanze-blue);
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Hamburger Menu Button -->
+<button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation">&#9776;</button>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Sidebar Navigation -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-text">CMGT Validation Framework</div>
+    <div class="logo-sub">Assessment Framework</div>
+  </div>
+
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="Search framework content..." aria-label="Search framework content">
+    <div class="search-result-count" id="searchResultCount"></div>
+  </div>
+
+  <nav>
+    <ul id="navList">
+      <li><a href="#sec-introduction">1. Introduction</a>
+        <ul class="sub-items">
+          <li><a href="#sec-1-1">1.1 Purpose</a></li>
+          <li><a href="#sec-1-2">1.2 Who is this for</a></li>
+          <li><a href="#sec-1-3">1.3 Context: SCM Royal Navy</a></li>
+          <li><a href="#sec-1-4">1.4 Regular vs Validation</a></li>
+          <li><a href="#sec-1-5">1.5 CILO Schema Change</a></li>
+        </ul>
+      </li>
+      <li><a href="#sec-roles">2. Roles &amp; Responsibilities</a></li>
+      <li><a href="#sec-concordance">3. CILO Schema Change</a></li>
+      <li><a href="#sec-cilos">4. The Six CILOs</a>
+        <ul class="sub-items">
+          <li><a href="#cilo-a"><span class="cilo-dot" style="background:var(--cilo-a)"></span>A: Organising</a></li>
+          <li><a href="#cilo-b"><span class="cilo-dot" style="background:var(--cilo-b)"></span>B: Contextualising</a></li>
+          <li><a href="#cilo-c"><span class="cilo-dot" style="background:var(--cilo-c)"></span>C: Exploring</a></li>
+          <li><a href="#cilo-d"><span class="cilo-dot" style="background:var(--cilo-d)"></span>D: Executing</a></li>
+          <li><a href="#cilo-e"><span class="cilo-dot" style="background:var(--cilo-e)"></span>E: Futures</a></li>
+          <li><a href="#cilo-f"><span class="cilo-dot" style="background:var(--cilo-f)"></span>F: Self-Fashioning</a></li>
+        </ul>
+      </li>
+      <li><a href="#sec-scoring">5. Scoring System</a></li>
+      <li><a href="#sec-cgi">6. The CGI</a></li>
+      <li><a href="#sec-validation-day">7. Validation Day</a></li>
+      <li><a href="#sec-mistakes">8. Common Mistakes</a></li>
+      <li><a href="#sec-gap">9. Gap Education</a></li>
+      <li><a href="#sec-assessment-overview">10. Assessment Overview</a></li>
+      <li><a href="#sec-rubric-mapping">11. Rubric-CILO Mapping</a>
+        <ul class="sub-items">
+          <li><a href="#sec-rubric-mapping">11.1 Translation Key</a></li>
+          <li><a href="#sec-rubric-mapping">11.2 Master Summary</a></li>
+          <li><a href="#sec-rubric-mapping">11.3 Per-Rubric Mapping</a></li>
+          <li><a href="#sec-rubric-mapping">11.4 Gap Analysis</a></li>
+        </ul>
+      </li>
+      <li><a href="#sec-evidence">12. Evidence Reference</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- Header -->
+<header class="site-header" id="top">
+  <h1>CMGT Validation Framework</h1>
+  <p class="subtitle">Assessment framework for the CMGT validation track</p>
+  <span class="version-badge">v3.0 - June 2026 - Updated with Game Lab, Choice Matrix, Y1 Template and Internship rubrics</span>
+</header>
+
+<!-- Main Content -->
+<main class="main-content">
+
+<!-- ============================================================ -->
+<!-- SECTION 1: INTRODUCTION -->
+<!-- ============================================================ -->
+<div class="section" id="sec-introduction">
+  <h2>1. Introduction</h2>
+
+  <h3 id="sec-1-1">1.1 Purpose</h3>
+  <p>This framework provides assessors and coaches with a practical reference for evaluating candidates in the CMGT validation track. It describes the Course-Independent Learning Outcomes (CILOs), assessment criteria, procedures and attention points specific to validating professional experience against the CMGT curriculum.</p>
+
+  <h3 id="sec-1-2">1.2 Who is this for</h3>
+  <ul>
+    <li><strong>Assessors:</strong> lecturers who perform the formal assessment of portfolio, demo and CGI</li>
+    <li><strong>Coaches:</strong> lecturers who guide candidates in building their portfolio and preparing for validation</li>
+    <li><strong>Coordinators:</strong> for overview of the assessment process and alignment between assessors</li>
+  </ul>
+
+  <h3 id="sec-1-3">1.3 Context: Flexible learning route CMGT for SCM Royal Netherlands Navy</h3>
+  <p>Hanze University of Applied Sciences is developing, in collaboration with the Skillscentrum Marine (SCM), a validation track for professionals from the Royal Netherlands Navy who wish to obtain a CMGT degree. These candidates are working professionals with substantial professional experience in creative media, game technologies, simulation or related domains.</p>
+  <p>The validation track is not an abbreviated programme - it is an alternative route where the same final qualifications apply as in the regular programme. The difference lies in the forms of evidence: where regular students build evidence through courses and projects, these candidates demonstrate their competencies through professional experience, products from practice and reflection on professional practice.</p>
+
+  <h3 id="sec-1-4">1.4 Difference between regular education and validation track</h3>
+  <div class="info-box">
+    <strong>Key principle: "Same rubrics, different evidence forms."</strong>
+    A working professional does not need to produce student work, but must demonstrate that the level of the learning outcomes is achieved.
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Aspect</th><th>Regular Education</th><th>Validation Track</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Assessment standard</td><td>CMGT rubrics</td><td>Same CMGT rubrics</td></tr>
+      <tr><td>Evidence form</td><td>Project results from courses</td><td>Products and reflections from professional practice</td></tr>
+      <tr><td>Level determination</td><td>Linked to study year</td><td>Determined individually per CILO</td></tr>
+      <tr><td>Guidance</td><td>Lecturer in course context</td><td>Coach (individual)</td></tr>
+      <tr><td>Evidence context</td><td>Educational context</td><td>Work context (Defence)</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-1-5">1.5 CILO Schema Change (v2.0)</h3>
+  <p>As of 21 May 2026, the CILO schema for CMGT has been revised. The old schema (7 competencies, A-G) from the TER 2025-2026 has been replaced by a definitive schema of 6 CILOs (A-F). Key changes:</p>
+  <ul>
+    <li>From 7 to 6 CILOs: old B (Developing and Programming) and old D (Inquiring and Evaluating) were merged into new D (Executing and Implementing)</li>
+    <li>Renamed: old C (Visualising and Prototyping) renamed to C (Exploring and Ideating); old E (Organising and Implementing) to A (Organising and Managing)</li>
+    <li>Shifted letters: all letters have changed</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 2: ROLES AND RESPONSIBILITIES -->
+<!-- ============================================================ -->
+<div class="section" id="sec-roles">
+  <h2>2. Roles and Responsibilities</h2>
+
+  <details>
+    <summary>Coordinator</summary>
+    <div class="details-content">
+      <p>Oversees the process, plans Validation Day, ensures calibration between assessors.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Coach</summary>
+    <div class="details-content">
+      <p>Guides candidates in portfolio construction, provides formative feedback, does NOT assess.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Assessor</summary>
+    <div class="details-content">
+      <p>Performs formal assessment on Validation Day, has no coaching role with the candidate.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Management</summary>
+    <div class="details-content">
+      <p>Facilitates, monitors quality, holds final responsibility for the track.</p>
+    </div>
+  </details>
+
+  <h3>Separation of coaching and assessment</h3>
+  <div class="info-box important">
+    <strong>Strict separation required</strong>
+    In line with the EVC objectivity principle, there is a strict separation between coaching and assessment.
+  </div>
+  <ul>
+    <li>The coach who guided a candidate does NOT assess that same candidate</li>
+    <li>Assessors have not provided substantive guidance to the candidate beforehand</li>
+    <li>In case of doubt, a second assessor or external expert is brought in</li>
+  </ul>
+  <p>This separation safeguards the objectivity of the assessment process and is a prerequisite for the value of the awarded degree.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 3: CILO SCHEMA CHANGE -->
+<!-- ============================================================ -->
+<div class="section" id="sec-concordance">
+  <h2>3. CILO Schema Change (Old to New)</h2>
+
+  <h3>Concordance table</h3>
+  <table>
+    <thead>
+      <tr><th>Old (TER 2025-2026)</th><th>New (established May 2026)</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>A: Contextualising and Framing</td><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span> Contextualising and Framing</td><td>Name retained, letter shifted</td></tr>
+      <tr><td>B: Developing and Programming</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span> Executing and Implementing</td><td>Merged with old D</td></tr>
+      <tr><td>C: Visualising and Prototyping</td><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span> Exploring and Ideating</td><td>Renamed, letter retained</td></tr>
+      <tr><td>D: Inquiring and Evaluating</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span> Executing and Implementing</td><td>Merged with old B</td></tr>
+      <tr><td>E: Organising and Implementing</td><td><span class="cilo-pill" style="background:var(--cilo-a)">A</span> Organising and Managing</td><td>Renamed, letter shifted</td></tr>
+      <tr><td>F: Futures Innovating</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span> Futures Innovating</td><td>Name retained, letter shifted</td></tr>
+      <tr><td>G: Self-fashioning</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span> Self-Fashioning</td><td>Name retained, letter shifted</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box warning">
+    <strong>Note:</strong> Old B and old D have been merged into new D (Executing and Implementing). Criteria that fell under B or D in old rubrics now all fall under D. This is the most significant substantive change.
+  </div>
+
+  <p><strong>Why this matters:</strong> Assessors working with older rubrics (GTVP24PPP, NTE, NTA) will see the old letter schema internally. The translation tables in the Rubric-CILO Mapping section (Section 11) provide the complete criterion-by-criterion mapping.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 4: THE SIX CILOs -->
+<!-- ============================================================ -->
+<div class="section" id="sec-cilos">
+  <h2>4. The Six CILOs</h2>
+  <p>Each CILO is a Course-Independent Learning Outcome describing a broad competency area that candidates must demonstrate across three levels of mastery.</p>
+
+  <!-- CILO A -->
+  <details class="cilo-card cilo-a" id="cilo-a">
+    <summary>
+      <span class="cilo-badge" style="background:var(--cilo-a)">CILO A</span>
+      Organising and Managing
+    </summary>
+    <div class="details-content">
+      <h4>Narrative</h4>
+      <p>Working together is foundational to creative industries. Agile methodologies, code reviews, pair programming, brainstorming, co-creation are all core working practices in the creative industries domain. Working together successfully requires documentation of practices, developing relationships and mobilising systems to align the team, have a shared understanding and crafting a coherent vision.</p>
+
+      <h4>Learning Outcome</h4>
+      <p>The starting CMGT professional is able to plan, manage and communicate process-based projects as part of a team to make professional products. They are able to work cooperatively in a self-assured, independent manner, and display a professional commitment to ethical practice on a daily basis.</p>
+
+      <details>
+        <summary>Level 1</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> The student shows awareness of a given situation, a willingness to listen, and actively participates in the team process. Nature of task: complicated, structured, applies known methods in line with defined standards. Nature of context: defined, bounded, discrete. Degree of independence: under supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Operates and performs within a team, using the team's diversity and contributing to team meetings.</li>
+            <li>Can plan, implement, monitor and manage process-based projects in a simple, structured context.</li>
+            <li>Can work using industry-standard methodologies in a simple, structured context.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 2</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> The student is able to share values with others through active teamwork, resolves conflicts and shows commitment to the team. Nature of task: complex, structured, applies known methods to different contexts. Nature of context: definable, complex, real-world/workplace but with supervision. Degree of independence: limited but existing supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Acts and performs within a team, valuing the team's diversity and facilitating contributions of team members.</li>
+            <li>Can work using industry-standard methodologies under guidance.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 3</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> The student is able to work cooperatively in a self-assured, independent manner, and displays a professional commitment to ethical practice on a daily basis. Nature of task: complex, unstructured, improves methods and synthesises standards. Nature of context: unknown, complex, multidisciplinary and interdisciplinary in the workplace. Degree of independence: works independently with accountability.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Collaborates and performs within a team, synthesising diverse team perspectives and fostering constructive team climate.</li>
+            <li>Is able to synthesize and execute appropriate team methodologies in complex and ambiguous contexts.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Evidence Examples</summary>
+        <div class="details-content">
+          <ul>
+            <li>Project Management (Agile working methods, Scrum material)</li>
+            <li>Sprint Planning, Sprint Reviews, Sprint Retrospectives, Burndown Charts</li>
+            <li>Group Contract / Cooperation Agreement with reflection</li>
+            <li>Team Canvas, Team Analysis, Team Building Exercise</li>
+            <li>User Stories, Milestone planning, Lean Canvas, Business Model Canvas</li>
+            <li>Evidence of initiative in team, diaries or process reports</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Translation to Validation Context</summary>
+        <div class="details-content">
+          <p>From a working professional, you can expect:</p>
+          <ul>
+            <li>Project plans or sprint backlogs with clear role distribution</li>
+            <li>Retrospectives or process improvements documented</li>
+            <li>Presentations to clients or management reports</li>
+            <li>Evidence of collaboration in multidisciplinary teams</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Assessment Attention Points</summary>
+        <div class="details-content">
+          <ul>
+            <li>This is explicitly a team competency - individual work alone is insufficient</li>
+            <li>Military teams have a different hierarchy but are still teams</li>
+            <li>Focus on the process-based approach, not only the result</li>
+            <li>The candidate does not necessarily need to have been in a leadership role</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </details>
+
+  <!-- CILO B -->
+  <details class="cilo-card cilo-b" id="cilo-b">
+    <summary>
+      <span class="cilo-badge" style="background:var(--cilo-b)">CILO B</span>
+      Contextualising and Framing
+    </summary>
+    <div class="details-content">
+      <h4>Narrative</h4>
+      <p>All problem solving begins with understanding the limits within which the problem operates; with demarcating the problem space. What is already known? What has been tried before? What are the stakeholders' expectations? What are the technological limitations? What is required, and what is the space for exploring, developing, and delivering, taking into account wider social needs and expectations?</p>
+
+      <h4>Learning Outcome</h4>
+      <p>The starting CMGT professional is able to research the boundaries, scope, and requirements of a problem prior to exploring solutions. They can make judgements about the value of ideas or materials, and can build products from diverse elements, with emphasis on creating new meanings or ways of looking at the world.</p>
+
+      <details>
+        <summary>Level 1</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> The student is able to recall previous information and can comprehend and interpolate problems and interpret them in their own words. Nature of task: complicated, structured, applies known methods. Nature of context: defined, bounded, discrete. Degree of independence: under supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Identifies own and others' assumptions under guidance to address a simple, structured problem.</li>
+            <li>Is aware of the impact their solutions might have.</li>
+            <li>Demonstrates understanding of relevant visualisation techniques.</li>
+            <li>Is aware of the impact of existing technologies and their consequences.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 2</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> The student is able to use a concept in a new situation or apply what was learned in the classroom into novel situations in the workplace. Nature of task: complex, structured, applies known methods to different contexts. Nature of context: definable, complex, real-world/workplace but with supervision. Degree of independence: limited but existing supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Analyses own and others' assumptions and evaluates the relevance of contexts when developing a solution to a complex but structured problem.</li>
+            <li>Considers contextual factors in the implementation of their solutions.</li>
+            <li>Can make use of relevant visualisation techniques.</li>
+            <li>Can experiment with different solutions and reflect upon their impacts and consequences.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 3</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> High level of complexity and degree of independence. The student can make judgements about the value of ideas or materials, and can build products from diverse elements, with emphasis on creating new meanings or ways of looking at the world. Nature of task: complex, unstructured, improves methods and synthesises standards. Nature of context: unknown, complex, multidisciplinary. Degree of independence: works independently with accountability.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Integrates own and others' perspectives to develop an informed solution to a complex and ambiguous problem.</li>
+            <li>Assesses the impact of their solution and its implementation on the context.</li>
+            <li>Can coherently visualise and produce technological solutions.</li>
+            <li>Considers the consequences and impact of their solutions and iterates them to achieve desired futures.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Evidence Examples</summary>
+        <div class="details-content">
+          <ul>
+            <li>Data analysis of target audience, focus groups, interviews, field research</li>
+            <li>Conceptual models, Causal Layered Analysis, Backcasting</li>
+            <li>Value Proposition Canvas, Empathy Map/Persona</li>
+            <li>Problem analysis, research questions, requirements documents</li>
+            <li>Technical research, design principles, design methodologies</li>
+            <li>Study of Similar Products, gamer motivation research, TA research</li>
+            <li>Framing through Existing Models, Analysis of key assumptions</li>
+            <li>Superfan screeners, Job/habit stories, Core learning loops</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Translation to Validation Context</summary>
+        <div class="details-content">
+          <ul>
+            <li>Strategic analyses or policy documents from professional practice</li>
+            <li>Substantiated project proposals with stakeholder analysis</li>
+            <li>Reflection reports linking theory to professional situations</li>
+            <li>Requirements documents or user research reports</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Assessment Attention Points</summary>
+        <div class="details-content">
+          <ul>
+            <li>Look for whether the candidate not only describes but also analyses and makes connections</li>
+            <li>Military context is a valid professional context - accept defence-specific examples</li>
+            <li>Look for the ability to make assumptions explicit</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </details>
+
+  <!-- CILO C -->
+  <details class="cilo-card cilo-c" id="cilo-c">
+    <summary>
+      <span class="cilo-badge" style="background:var(--cilo-c)">CILO C</span>
+      Exploring and Ideating
+    </summary>
+    <div class="details-content">
+      <h4>Narrative</h4>
+      <p>Creating innovative solutions to problems requires exploring the possibility space: having defined the problem, what can be done? What options are there? How might a solution be configured that meets the defined needs? Exploring the range of possibilities, showing curiosity and experimenting with tools are essential skills when faced with complex problems.</p>
+
+      <h4>Learning Outcome</h4>
+      <p>The starting CMGT professional is able to experiment with digital tools and ideate possible solution directions, in order to address a problem statement or design brief. They can judge different solutions on their relevance and utility and use logical reasoning and deduction to create a new perspective on the problem and the possible solutions.</p>
+
+      <details>
+        <summary>Level 1</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> The student can recall previously learnt knowledge in the exploration of a problem and possible solution directions. Nature of task: complicated, structured, applies known methods. Nature of context: defined, bounded, discrete. Degree of independence: under supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Knows and can reproduce appropriate prototyping methods.</li>
+            <li>Can elaborate under guidance simple digital prototypes.</li>
+            <li>Can reproduce appropriate technical solutions.</li>
+            <li>Can identify appropriate technical solutions to address a brief.</li>
+            <li>Can ideate a concept relevant to the problem context.</li>
+            <li>Infers and indicates concepts and solutions to complex problems.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 2</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> The ability to discover new ways of using existing tools and concepts to solve a challenge or problem. Nature of task: complex, structured, applies known methods to different contexts. Nature of context: definable, complex, real-world/workplace. Degree of independence: limited but existing supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Employs appropriate prototyping methods to develop digital interactive prototypes.</li>
+            <li>Elaborates digital prototypes using appropriate methods and techniques.</li>
+            <li>Alters and differentiates technical solutions using identified improvements.</li>
+            <li>Compares and selects appropriate technical solutions to satisfy complex problems.</li>
+            <li>Can construct concepts and relates these to relevant theory and the needs of the users.</li>
+            <li>Can experiment with innovative concepts to address complex or complicated situations.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 3</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> The ability to judge different solutions on their relevance and utility. Use logical reasoning and deduction to create a new perspective. Nature of task: complex, unstructured, improves methods and synthesises standards. Nature of context: unknown, complex, multidisciplinary. Degree of independence: works independently with accountability.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Can modify and transform appropriate prototyping methods to develop digital interactive products.</li>
+            <li>Independently experiments with digital prototypes to elaborate concepts.</li>
+            <li>Combines and compiles digital technologies to improve technical solutions.</li>
+            <li>Can reframe technical solutions based on appropriate research and analysis.</li>
+            <li>Can compose innovative concepts and justify these with relevant theories.</li>
+            <li>Designs innovative concepts that address ambiguous situations.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Evidence Examples</summary>
+        <div class="details-content">
+          <ul>
+            <li>Concept art (illustrations, animations, storyboards, graphic design)</li>
+            <li>Moodboards, stylesheets, style guides, visual concepts</li>
+            <li>Structured experimentation with game technologies (AR, VR)</li>
+            <li>Working models or code, prototypes with narration</li>
+            <li>OnePagers, concepting techniques, Flow Charts, MDA framework</li>
+            <li>Wireframes (low-fi, hi-fi), UI choices, diegetic sound design</li>
+            <li>Tool selection process, personal programming experiments</li>
+            <li>Sketches, greyboxes of levels and mechanics</li>
+            <li>Screen captures of experiments running or the editor</li>
+            <li>Story structure and character definitions</li>
+            <li>Evidence of solving specific technical or functional problems</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Translation to Validation Context</summary>
+        <div class="details-content">
+          <ul>
+            <li>UI/UX designs (wireframes, mockups, high-fidelity prototypes)</li>
+            <li>3D models, animations or visual simulations</li>
+            <li>Interactive prototypes (Figma, Unity, web-based)</li>
+            <li>Storyboards or concept visualisations for clients</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Assessment Attention Points</summary>
+        <div class="details-content">
+          <ul>
+            <li>Prototyping in military context may include VR/AR training or simulations</li>
+            <li>Assess the quality of the design process, not only the end result</li>
+            <li>Level 2 requires conscious selection and combination of techniques</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </details>
+
+  <!-- CILO D -->
+  <details class="cilo-card cilo-d" id="cilo-d">
+    <summary>
+      <span class="cilo-badge" style="background:var(--cilo-d)">CILO D</span>
+      Executing and Implementing
+    </summary>
+    <div class="details-content">
+      <div class="info-box warning">
+        <strong>Special note:</strong> This CILO is a merger of old B (Developing and Programming) and old D (Inquiring and Evaluating). Candidates gathering evidence for this CILO must demonstrate both constructive (building, programming) and evaluative (testing, researching, improving) aspects.
+      </div>
+
+      <h4>Narrative</h4>
+      <p>Being able to construct an innovative product means exploring the solution space: realising, developing and testing solutions that address an identified problem. Building the right solutions requires a mastery of skills and the ability to adapt and synthesise these skills. Production and implementation are the core skills needed to bring a solution to reality.</p>
+
+      <h4>Learning Outcome</h4>
+      <p>The starting CMGT Professional is able to construct appropriate solutions, using relevant methodologies. They can execute and modify workflows to meet new needs, can repurpose engines, tools, and processes; and can use industry-standard workflows at a professional level.</p>
+
+      <details>
+        <summary>Level 1</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> Nature of task: complicated, structured, applies known methods in line with defined standards (e.g. observing and imitating behaviour, reproducing taught methods). Nature of context: defined, bounded, discrete (e.g. manipulating tools on a surface level). Degree of independence: under supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Demonstrates understanding of relevant technological solutions.</li>
+            <li>Can conduct simple evaluations under guidance.</li>
+            <li>Acquires knowledge of user experience methods and techniques.</li>
+            <li>Is aware of new technological trends and can instantiate them under guidance.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 2</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> Nature of task: complex, structured, applies known methods to different contexts (e.g. performing tasks with few errors without requiring original source). Nature of context: definable, complex, real-world/workplace with supervision. Degree of independence: limited but existing supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Can construct technical solutions informed by relevant knowledge and theories.</li>
+            <li>Can apply appropriate evaluation methods to identify improvements.</li>
+            <li>Can analyse the user experience, taking UX practices into account, to improve the solution.</li>
+            <li>Experiments with new technological trends and models a realisable solution.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 3</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> The student can execute and modify workflows to meet new needs, can repurpose engines or tools, and can use industry-standard workflows at a level suitable for their expertise. Nature of task: complex, unstructured, improves methods and synthesises standards. Nature of context: unknown, complex, multidisciplinary. Degree of independence: works independently with accountability.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Synthesises relevant technological knowledge and theories to create complex technological solutions.</li>
+            <li>Can iterate with appropriate evaluation methods to extrapolate improvements for the end user.</li>
+            <li>Can elaborate and adapt UX practices and theories to justify and motivate improvements to solutions.</li>
+            <li>Reframes technological trends and instantiates into realisable solutions.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Evidence Examples - Constructive (building/programming)</summary>
+        <div class="details-content">
+          <ul>
+            <li>2D/3D/Audio Assets, Code with Version Control</li>
+            <li>Game Mechanics (design, implementation, in-game footage)</li>
+            <li>Shaders, Particle Systems, Procedural generation</li>
+            <li>Technical Design Documents (UML, Flow Charts, Interaction Diagrams)</li>
+            <li>Hardware use (Arduino, custom PCBs), Profiling/Debugging</li>
+            <li>Assets list, Iterations in the design/development process</li>
+            <li>Animations (planning, recording, skinning, state machines)</li>
+            <li>Version control (GitHub history, merge conflicts, branches)</li>
+            <li>Used workflow (reasoning behind workflow choices)</li>
+            <li>Creative Writing (scripts, dialogue, character sheets, narrative design)</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Evidence Examples - Evaluative (testing/researching)</summary>
+        <div class="details-content">
+          <ul>
+            <li>Usability Testing, Evaluation research, Testing sessions</li>
+            <li>Game analytics (plan, implementation, result, analysis)</li>
+            <li>Verification of compliance with requirements</li>
+            <li>Evidence of iterative improvement based on user feedback</li>
+            <li>Evaluation Process (test plans, research logs, transcripts, analysis)</li>
+            <li>Evidence of evaluative research (focus group, interview, fly on wall)</li>
+            <li>Summaries/analyses/conclusions from evaluative research</li>
+            <li>Videos of testing sessions</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Translation to Validation Context</summary>
+        <div class="details-content">
+          <ul>
+            <li>Working software applications or systems from practice</li>
+            <li>Technical documentation with architecture decisions</li>
+            <li>Code repositories with commit history showing iterative work</li>
+            <li>Simulations, serious games or training applications</li>
+            <li>Usability tests or evaluation reports from the work environment</li>
+            <li>A/B tests, comparative analyses or feedback systems</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Assessment Attention Points</summary>
+        <div class="details-content">
+          <ul>
+            <li>Technical complexity must match HBO level, not just functionally working</li>
+            <li>Military systems may be classified - accept anonymised examples</li>
+            <li>Look for iterative improvement, not only a working end product</li>
+            <li>Assess BOTH building and evaluating - both aspects must be present</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </details>
+
+  <!-- CILO E -->
+  <details class="cilo-card cilo-e" id="cilo-e">
+    <summary>
+      <span class="cilo-badge" style="background:var(--cilo-e)">CILO E</span>
+      Futures Innovating
+    </summary>
+    <div class="details-content">
+      <h4>Narrative</h4>
+      <p>All problem-solving ends with delivering a solution that meets the requirements of the design brief, the client and the wider social expectations. An appropriate response to a design challenge is one that adds value to stakeholders, can be effectively communicated and deployed in suitable channels, meaningfully addresses contextual factors and creates new meaning or structure.</p>
+
+      <h4>Learning Outcome</h4>
+      <p>The starting CMGT professional can deliver solutions to the appropriate channels that account for wider social ramifications, the needs of the client, the requirements from research, and can communicate these to stakeholders and end-users. They create and deploy meaningful products that address a defined problem for a client or stakeholder and communicate the value of that solution to relevant parties.</p>
+
+      <details>
+        <summary>Level 1</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> Nature of task: complicated, structured, applies known methods. Nature of context: defined, bounded, discrete (e.g. building prototypes for pre-defined cases). Degree of independence: under supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Can identify appropriate channels relevant to their solution.</li>
+            <li>Identifies own and others' assumptions under guidance.</li>
+            <li>Describes and presents a product or concept in a structured context.</li>
+            <li>Can choose appropriate technical solutions to complex problems.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 2</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> Nature of task: complex, structured, applies known methods to different contexts (e.g. delivering a product for a real client). Nature of context: definable, complex, real-world/workplace. Degree of independence: limited but existing supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Can compare and choose appropriate channels and business models for their solution.</li>
+            <li>Compares, experiments with and selects appropriate technical solutions.</li>
+            <li>Discusses and justifies the added value of a chosen concept or solution utilising appropriate means of communication.</li>
+            <li>Can construct and iterate technical solutions informed by relevant concepts and user needs.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 3</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> The student creates and deploys meaningful products that address a defined problem for a client or stakeholder. Nature of task: complex, unstructured, improves methods and synthesises standards. Nature of context: unknown, complex, multidisciplinary. Degree of independence: works independently with accountability.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Can verify the value for and deploy their technological solutions to appropriate channels.</li>
+            <li>Generates technical solutions using relevant knowledge and theories.</li>
+            <li>Exhibits and defends the chosen functionality in multiple contexts in a clear, convincing and inspiring manner.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Evidence Examples</summary>
+        <div class="details-content">
+          <ul>
+            <li>Final Product as executable or build, video/trailer of product</li>
+            <li>Demonstration presentations with professional appearance</li>
+            <li>Client relationship management, communication surrounding Design Brief</li>
+            <li>Demo with Client/Stakeholder, Hand off to Client, Implementation Plan</li>
+            <li>Marketing materials, Unique Selling Points</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Translation to Validation Context</summary>
+        <div class="details-content">
+          <ul>
+            <li>Innovation proposals or proof-of-concepts for new technologies</li>
+            <li>Impact analyses of technological innovation on the organisation</li>
+            <li>Delivered products with explanation of distribution and deployment</li>
+            <li>Presentations to clients or end-users about product value</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Assessment Attention Points</summary>
+        <div class="details-content">
+          <ul>
+            <li>Innovation in a military context has different conditions (security, reliability)</li>
+            <li>It is about delivering AND communicating - only building is insufficient</li>
+            <li>Feasibility must be substantiated, not just enthusiasm</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </details>
+
+  <!-- CILO F -->
+  <details class="cilo-card cilo-f" id="cilo-f">
+    <summary>
+      <span class="cilo-badge" style="background:var(--cilo-f)">CILO F</span>
+      Self-Fashioning
+    </summary>
+    <div class="details-content">
+      <h4>Narrative</h4>
+      <p>A rapidly changing world puts a unique set of requirements and challenges on individuals and communities. More than simple adaptability, the future self must be able to navigate through and flourish in a volatile and uncertain world. Self-fashioning is the task of learning who one is, who one wants to become, and how to behave as a professional in a changing world.</p>
+
+      <h4>Learning Outcome</h4>
+      <p>The starting CMGT professional builds connections, manages their own development, formulates learning goals, takes responsibility for their own learning process, and how they relate to the world. They display commitment to ethical practice, internalise norms and values that resolve complex conflicts, and show self-reflection and self-reliance.</p>
+
+      <details>
+        <summary>Level 1</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> Nature of task: complicated, structured, applies known methods (e.g. participation, listening with respect, sensitivity to DEI). Nature of context: defined, bounded, discrete. Degree of independence: under supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Is able to name their own strengths, can formulate simple learning goals and takes action to fulfil learning goals through an iterative process.</li>
+            <li>Starts with building their own network, identifying and meeting relevant people.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 2</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> Nature of task: complex, structured, applies known methods to different contexts (e.g. engaging with own learning, acknowledging learning gaps). Nature of context: definable, complex, real-world/workplace with supervision. Degree of independence: limited but existing supervision.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Knows their own strengths and weaknesses, can formulate complex learning goals, reflects on and takes responsibility for managing their own learning process.</li>
+            <li>Builds their own network, brings people in contact with each other and stimulates information exchange.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Level 3</summary>
+        <div class="details-content">
+          <p><strong>Description:</strong> The student displays commitment to ethical practice, internalises norms and values that resolve complex conflicts, and shows self-reflection and self-reliance. Nature of task: complex, unstructured, improves methods. Nature of context: unknown, complex, multidisciplinary. Degree of independence: works independently with accountability.</p>
+          <p><strong>Behaviours:</strong></p>
+          <ul>
+            <li>Manages their own strengths and weaknesses, is capable of independently formulating complex learning goals, meaningfully synthesising relevant experiences to direct their own learning process.</li>
+            <li>Has their own network and brings people in contact, stimulates information exchange, and addresses their network when they need specific knowledge or information.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Evidence Examples</summary>
+        <div class="details-content">
+          <ul>
+            <li>Critical Reflection (Self-assessment Tools, Model Based Reflection, Future Self-Visioning)</li>
+            <li>Personal Learning Goals, SMART Goals, Reflective Journals/Essays</li>
+            <li>Reflection on feedback from teammates, peers and relevant stakeholders</li>
+            <li>Career Development, Showcase Portfolio, Internship Preparation</li>
+            <li>Planning System, Weekly Review, Visual Mapping</li>
+            <li>Evidence of networking activities (LinkedIn, industry events, contact with experts)</li>
+            <li>Learning portfolios, Goal setting, Pathway Mapping, Digital Storytelling</li>
+            <li>Learning Communities, Reflection on shared sense making</li>
+            <li>Influence on team dynamic</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Translation to Validation Context</summary>
+        <div class="details-content">
+          <ul>
+            <li>Personal development plan with reflection on growth</li>
+            <li>Contributions to communities of practice or knowledge platforms</li>
+            <li>Mentoring or coaching of colleagues</li>
+            <li>Networking activities related to the field</li>
+            <li>Certifications or professional development on own initiative</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Assessment Attention Points</summary>
+        <div class="details-content">
+          <ul>
+            <li>This CILO is primarily validated through the CGI</li>
+            <li>Military personnel often have a strong network - recognise this as valid</li>
+            <li>Look for self-direction and reflective ability, not just activities</li>
+            <li>Training within Defence also counts as own initiative if there was personal choice</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </details>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 5: SCORING SYSTEM -->
+<!-- ============================================================ -->
+<div class="section" id="sec-scoring">
+  <h2>5. Scoring System</h2>
+
+  <h3>5.1 Score Scale (0-4)</h3>
+  <p>All criteria are assessed on a five-point scale:</p>
+
+  <div class="score-scale">
+    <div class="score-bar" style="background:var(--score-0)">
+      <span class="score-num">0</span>
+      <span class="score-label">Absent</span>
+    </div>
+    <div class="score-bar" style="background:var(--score-1)">
+      <span class="score-num">1</span>
+      <span class="score-label">Insufficient</span>
+    </div>
+    <div class="score-bar" style="background:var(--score-2)">
+      <span class="score-num">2</span>
+      <span class="score-label">Sufficient</span>
+    </div>
+    <div class="score-bar" style="background:var(--score-3)">
+      <span class="score-num">3</span>
+      <span class="score-label">Good</span>
+    </div>
+    <div class="score-bar" style="background:var(--score-4)">
+      <span class="score-num">4</span>
+      <span class="score-label">Excellent</span>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Score</th><th>Label</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td style="background:var(--score-0);color:white;text-align:center;font-weight:700;">0</td><td>Absent</td><td>No evidence provided or evidence is not relevant to the criterion</td></tr>
+      <tr><td style="background:var(--score-1);color:white;text-align:center;font-weight:700;">1</td><td>Insufficient</td><td>Evidence is present but shows insufficient mastery of the criterion</td></tr>
+      <tr><td style="background:var(--score-2);color:white;text-align:center;font-weight:700;">2</td><td>Sufficient</td><td>Evidence shows adequate mastery at the required level - <strong>MINIMUM THRESHOLD</strong></td></tr>
+      <tr><td style="background:var(--score-3);color:white;text-align:center;font-weight:700;">3</td><td>Good</td><td>Evidence shows above-average mastery with nuance and depth</td></tr>
+      <tr><td style="background:var(--score-4);color:white;text-align:center;font-weight:700;">4</td><td>Excellent</td><td>Evidence shows outstanding mastery, innovative and inspiring for the field</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 Threshold Rules</h3>
+  <ul>
+    <li><strong>Minimum requirement:</strong> a score of 2 (sufficient) on every assessed criterion</li>
+    <li><strong>No compensation:</strong> a score of 1 on a criterion cannot be compensated by higher scores elsewhere</li>
+    <li><strong>Resit:</strong> with an insufficient on a maximum of two criteria, the candidate may provide additional evidence</li>
+  </ul>
+
+  <h3>5.3 Weighting</h3>
+  <ul>
+    <li><strong>Portfolio:</strong> approximately 70% - the written evidence including reflections and products</li>
+    <li><strong>Demo:</strong> approximately 30% - the live demonstration and defence of the work</li>
+    <li>The CGI has no separate weight but can lead to score adjustments based on the conversation</li>
+  </ul>
+
+  <h3>5.4 Assessment Matrix</h3>
+  <p>The Assessment Matrix combines two dimensions of learning:</p>
+  <ul>
+    <li><strong>Bloom's cognitive domain:</strong> from knowledge and comprehension to analysis, synthesis and evaluation</li>
+    <li><strong>Bloom's affective domain:</strong> from receiving and responding to valuing, organising and internalising</li>
+  </ul>
+  <p>At Level 1, we expect evidence at the level of applying (cognitive) and valuing (affective). At Level 2, we expect analysis/synthesis (cognitive) and organising (affective). This helps distinguish levels when evidence appears similar at first glance.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 6: THE CGI -->
+<!-- ============================================================ -->
+<div class="section" id="sec-cgi">
+  <h2>6. The CGI (Criterion-Referenced Interview)</h2>
+
+  <h3>6.1 Purpose</h3>
+  <p>The Criterion-Referenced Interview serves two purposes:</p>
+  <ul>
+    <li><strong>Primary validation of CILO F (Self-Fashioning)</strong> - this CILO is best assessed in conversation</li>
+    <li><strong>Deepening of evidence for other CILOs</strong> - where the portfolio raises questions or lacks depth</li>
+  </ul>
+
+  <h3>6.2 STARRT Method</h3>
+  <p>The CGI follows the STARRT structure. Ask the candidate to describe concrete situations using:</p>
+
+  <div class="starrt-item"><span class="starrt-badge">S</span><div><strong>Situation:</strong> In what context did this take place? Describe the environment and circumstances.</div></div>
+  <div class="starrt-item"><span class="starrt-badge">T</span><div><strong>Task:</strong> What was your specific assignment or responsibility?</div></div>
+  <div class="starrt-item"><span class="starrt-badge">A</span><div><strong>Action:</strong> What did you concretely do? What choices did you make and why?</div></div>
+  <div class="starrt-item"><span class="starrt-badge">R</span><div><strong>Result:</strong> What was the result? How was it received?</div></div>
+  <div class="starrt-item"><span class="starrt-badge">R</span><div><strong>Reflection:</strong> What did you learn from this? What would you do differently?</div></div>
+  <div class="starrt-item"><span class="starrt-badge">T</span><div><strong>Transfer:</strong> How do you apply this in other situations? How do you transfer this?</div></div>
+
+  <h3>6.3 Example Questions per CILO</h3>
+
+  <details class="cilo-card cilo-a">
+    <summary><span class="cilo-badge" style="background:var(--cilo-a)">A</span> Organising and Managing - CGI Questions</summary>
+    <div class="details-content">
+      <ul>
+        <li>Describe a project where collaboration did not go smoothly. What did you do to improve the process?</li>
+        <li>How do you convince stakeholders of the added value of your solution? Give a concrete example.</li>
+        <li>What project methodologies do you have experience with and how do you choose the right approach for a team?</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="cilo-card cilo-b">
+    <summary><span class="cilo-badge" style="background:var(--cilo-b)">B</span> Contextualising and Framing - CGI Questions</summary>
+    <div class="details-content">
+      <ul>
+        <li>Can you describe a project where you thoroughly analysed the context before designing a solution? What assumptions did you test?</li>
+        <li>How do you determine which theoretical frameworks are relevant for a new project? Give a concrete example.</li>
+        <li>Describe a situation where user needs differed from what the client requested. How did you handle that?</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="cilo-card cilo-c">
+    <summary><span class="cilo-badge" style="background:var(--cilo-c)">C</span> Exploring and Ideating - CGI Questions</summary>
+    <div class="details-content">
+      <ul>
+        <li>What prototyping tools and techniques do you use and why? How do you choose the right approach for a specific project?</li>
+        <li>Describe a situation where a prototype led to fundamentally different insights about the design.</li>
+        <li>How do you communicate complex concepts visually to non-technical stakeholders?</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="cilo-card cilo-d">
+    <summary><span class="cilo-badge" style="background:var(--cilo-d)">D</span> Executing and Implementing - CGI Questions</summary>
+    <div class="details-content">
+      <ul>
+        <li>Describe a complex technical problem you solved. What alternatives did you consider and why did you choose this approach?</li>
+        <li>Can you give an example of a system you iteratively improved? What triggered the improvements?</li>
+        <li>Describe how you used user research to improve a product. What methods did you choose and why?</li>
+        <li>How do you deal with technical debt in long-running projects?</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="cilo-card cilo-e">
+    <summary><span class="cilo-badge" style="background:var(--cilo-e)">E</span> Futures Innovating - CGI Questions</summary>
+    <div class="details-content">
+      <ul>
+        <li>Describe a time you experimented with a technology or concept that was new to your organisation. What was the trigger?</li>
+        <li>How do you assess the feasibility of an innovative concept? What factors do you weigh?</li>
+        <li>Can you give an example of an innovation you researched but ultimately did not pursue? Why not?</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="cilo-card cilo-f">
+    <summary><span class="cilo-badge" style="background:var(--cilo-f)">F</span> Self-Fashioning - CGI Questions</summary>
+    <div class="details-content">
+      <ul>
+        <li>How do you direct your own professional development? What are your sources and how do you choose what to learn?</li>
+        <li>Describe how you built or maintained a professional network that contributes to your expertise.</li>
+        <li>Can you give an example of a moment when you consciously stepped outside your comfort zone to grow?</li>
+      </ul>
+    </div>
+  </details>
+
+  <h3>6.4 Do's and Don'ts</h3>
+
+  <div class="do-dont">
+    <div class="do-col">
+      <h4>Do's</h4>
+      <ul>
+        <li>Ask open questions and let the candidate tell their story</li>
+        <li>Probe for STARRT elements that are missing</li>
+        <li>Record observations directly after the conversation</li>
+        <li>Respect the military context as a valid professional context</li>
+        <li>Give the candidate space to think</li>
+        <li>Ask about transfer: how does the candidate apply this elsewhere?</li>
+      </ul>
+    </div>
+    <div class="dont-col">
+      <h4>Don'ts</h4>
+      <ul>
+        <li>Do not ask closed yes/no questions</li>
+        <li>Do not fill in what the candidate does not say</li>
+        <li>Do not give substantive feedback during the conversation</li>
+        <li>Do not compare with regular students</li>
+        <li>Do not rush the candidate by filling silences</li>
+        <li>Do not limit yourself to a single example per CILO</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 7: VALIDATION DAY -->
+<!-- ============================================================ -->
+<div class="section" id="sec-validation-day">
+  <h2>7. Validation Day</h2>
+
+  <h3>7.1 Planning</h3>
+  <ul>
+    <li>Establish the assessment schedule at least two weeks before Validation Day</li>
+    <li>Assign two assessors per candidate (four-eyes principle)</li>
+    <li>Reserve per candidate: 30 min portfolio review, 20 min demo, 30 min CGI, 15 min calibration</li>
+    <li>Ensure assessors receive the portfolio digitally in advance (minimum 5 working days beforehand)</li>
+  </ul>
+
+  <h3>7.2 Pre-review of Portfolio</h3>
+  <ul>
+    <li>Read the portfolio completely before Validation Day</li>
+    <li>Note per CILO: what evidence has been provided, what questions do you have, where do you want depth in the CGI</li>
+    <li>Use the assessment form to note preliminary scores (pencil)</li>
+    <li>Coordinate with your co-assessor: are there shared questions or attention points?</li>
+  </ul>
+
+  <h3>7.3 Demo Session</h3>
+  <ul>
+    <li>The candidate presents one or more work products live (max. 20 minutes)</li>
+    <li>Focus on: technical insight, substantiation of choices, ability to answer questions</li>
+    <li>Ask clarifying questions, not a cross-examination</li>
+    <li>Assess: does the candidate truly master the product, or is it superficial?</li>
+  </ul>
+
+  <h3>7.4 CGI Session</h3>
+  <ul>
+    <li>Conduct the CGI directly after the demo (candidate is already in the mode)</li>
+    <li>Focus primarily on CILO F, secondarily on CILOs where the portfolio raised questions</li>
+    <li>Maximum 30 minutes - keep time</li>
+    <li>Both assessors may ask questions; agree beforehand who takes the lead</li>
+  </ul>
+
+  <h3>7.5 Calibration Between Assessors</h3>
+  <ul>
+    <li>Immediately after each candidate: 15 minutes calibration</li>
+    <li>Compare individual scores - discuss large differences (more than 1 point difference)</li>
+    <li>Reach consensus scores per criterion</li>
+    <li>Document the substantiation for each score (why this score and not higher/lower)</li>
+  </ul>
+
+  <h3>7.6 Reporting and Scoring</h3>
+  <ul>
+    <li>Complete the definitive assessment form on the day itself</li>
+    <li>Write a brief narrative substantiation per CILO (2-3 sentences)</li>
+    <li>Determine the final result: validated / not validated / partially validated</li>
+    <li>Submit the completed form to the coordinator the same week</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 8: COMMON ASSESSMENT MISTAKES -->
+<!-- ============================================================ -->
+<div class="section" id="sec-mistakes">
+  <h2>8. Common Assessment Mistakes</h2>
+
+  <details>
+    <summary>8.1 Being too strict or too lenient by comparing with students</summary>
+    <div class="details-content">
+      <p>Candidates in the validation track are not students. Their evidence looks different, comes from a different context and does not follow the structure of course products. Assess the evidence against the rubric criteria, not against what you would expect from a student in terms of format.</p>
+      <div class="info-box important">
+        <strong>Mistake:</strong> "This does not look like a student report, so it is insufficient"
+      </div>
+      <div class="info-box">
+        <strong>Correct:</strong> "Does this evidence contain the elements the rubric requires, regardless of format?"
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>8.2 Rejecting portfolio evidence because of format</summary>
+    <div class="details-content">
+      <p>A strategic advisory to a commander can demonstrate the same competencies as a student report. A working simulation in an operational context can be as strong as a game project from the curriculum. Assess content and level, not presentation.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>8.3 Assessing CILO A as individual work</summary>
+    <div class="details-content">
+      <p>CILO A is explicitly about process-based teamwork. Do not accept individual products as sole evidence for this CILO. The candidate must demonstrate that there was collaboration, role distribution and process-based working. For individual work: probe in the CGI for the team context.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>8.4 Not distinguishing between Level 1 and Level 2</summary>
+    <div class="details-content">
+      <p>The difference between Level 1 and 2 is substantial:</p>
+      <ul>
+        <li><strong>Level 1:</strong> applying in known situations, using standard methods, improvements based on feedback</li>
+        <li><strong>Level 2:</strong> analysing in complex situations, conscious method choice, own initiative for improvement, multiple perspectives</li>
+      </ul>
+      <p>When in doubt between Level 1 and 2: ask in the CGI about the degree of independence, complexity and conscious choice.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>8.5 Confusing classification with lack of evidence</summary>
+    <div class="details-content">
+      <p>Military candidates may face classification restrictions. Anonymised evidence (names, locations, details removed) is acceptable as long as the competency level remains assessable. Discuss beforehand with the coordinator what arrangements apply.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>8.6 One-sided assessment of CILO D</summary>
+    <div class="details-content">
+      <p>CILO D (Executing and Implementing) encompasses both the constructive (building, programming) and the evaluative (testing, researching, improving) domain. A common mistake is to only look at the technical construction and skip the evaluative aspect, or vice versa. Both aspects must be present in the evidence.</p>
+    </div>
+  </details>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 9: GAP EDUCATION PLANNING -->
+<!-- ============================================================ -->
+<div class="section" id="sec-gap">
+  <h2>9. Gap Education Planning</h2>
+
+  <h3>9.1 From validation to individual education plan</h3>
+  <p>After Validation Day, the result is translated into an individual education plan for the candidate. This plan describes:</p>
+  <ul>
+    <li>Which CILOs at which level have been validated</li>
+    <li>Which CILOs (or levels thereof) still need to be achieved through regular education</li>
+    <li>A realistic timeline for the remaining programme</li>
+    <li>Any additional conditions or attention points</li>
+  </ul>
+
+  <h3>9.2 Gap education</h3>
+  <p>For CILOs not or insufficiently validated:</p>
+  <ul>
+    <li><strong>Partially validated (Level 1 yes, Level 2 no):</strong> the candidate follows specific courses or projects aimed at Level 2</li>
+    <li><strong>Not validated:</strong> the candidate follows the regular course offering for this CILO, potentially at adjusted pace</li>
+    <li><strong>Almost sufficient (score 1 on maximum 2 criteria):</strong> provide additional evidence within 4 weeks, without full course requirement</li>
+  </ul>
+  <p>Gap education is planned in consultation with the coach, the candidate and (if applicable) the employer.</p>
+
+  <h3>9.3 Communication with the candidate</h3>
+  <p>The assessor is responsible for clear communication about the result:</p>
+  <ul>
+    <li><strong>Verbal on Validation Day itself:</strong> share general result (validated/not/partially)</li>
+    <li><strong>Written within 5 working days:</strong> formal assessment report with scores and substantiation</li>
+    <li><strong>Feedback conversation (optional):</strong> if the candidate needs explanation of the result</li>
+  </ul>
+  <div class="info-box warning">
+    <strong>Note:</strong> do not make commitments about the individual education plan during Validation Day. This is prepared by the coach and coordinator based on the assessment report.
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 10: ASSESSMENT OVERVIEW PER COURSE UNIT -->
+<!-- ============================================================ -->
+<div class="section" id="sec-assessment-overview">
+  <h2>10. Assessment Overview per Course Unit</h2>
+
+  <h3>10.1 CILO x Level Coverage Matrix</h3>
+
+  <h4>Level 1 - Status</h4>
+  <p>All CILOs (A-F) at Level 1 are fully covered by GTVP24PPP (master reference). Additionally covered by GTVP21PDP and GTVP21P2D. No gaps.</p>
+
+  <table>
+    <thead>
+      <tr><th>CILO</th><th>Primary Source</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-a)">A</span></td><td>GTVP24PPP (old E)</td><td class="cell-covered">Complete</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span></td><td>GTVP24PPP (old A)</td><td class="cell-covered">Complete</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span></td><td>GTVP24PPP (old C)</td><td class="cell-covered">Complete</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>GTVP24PPP (old B+D)</td><td class="cell-covered">Complete</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span></td><td>GTVP24PPP (old F)</td><td class="cell-covered">Complete</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span></td><td>GTVP24PPP (old G)</td><td class="cell-covered">Complete</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Level 2 - Status (updated June 2026)</h4>
+  <div class="info-box">
+    <strong>Key update:</strong> The Game Lab rubric (GTVB22GL) has been retrieved and analysed. It covers ALL 6 CILOs at Level 2, resolving the A2 and E2 gaps. Game Lab is now confirmed as the master reference for Level 2, equivalent to PPP at Level 1.
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>CILO</th><th>Primary Source</th><th>Status</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-a)">A</span></td><td>Game Lab (old E criterion, 0.1)</td><td class="cell-covered">Covered</td><td>Game Lab provides explicit team engagement + agile criterion. Gap resolved.</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span></td><td>Game Lab (old A, 0.1) + NTE/NTA</td><td class="cell-covered">Good</td><td>Multiple sources now available</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span></td><td>NTE (primary) + Game Lab (old C, 0.2)</td><td class="cell-covered">Good</td><td>Confirmed</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>NTA (primary) + Game Lab (old B+D, 0.3)</td><td class="cell-covered">Good</td><td>Strongest coverage (0.3 weight in Game Lab)</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span></td><td>Game Lab (old F, 0.2) + NTE/NTA demo</td><td class="cell-covered">Covered</td><td>Game Lab provides explicit business solution + innovation criterion. Gap resolved.</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span></td><td>Game Lab (old G, 0.1) + NTE/NTA</td><td class="cell-covered">Good</td><td>Confirmed</td></tr>
+    </tbody>
+  </table>
+
+  <h3>10.2 Course Unit Coverage Matrix</h3>
+
+  <div style="overflow-x:auto">
+  <table>
+    <thead>
+      <tr>
+        <th>Course Unit</th>
+        <th style="background:var(--cilo-a);min-width:40px;text-align:center">A</th>
+        <th style="background:var(--cilo-b);min-width:40px;text-align:center">B</th>
+        <th style="background:var(--cilo-c);min-width:40px;text-align:center">C</th>
+        <th style="background:var(--cilo-d);min-width:40px;text-align:center">D</th>
+        <th style="background:var(--cilo-e);min-width:40px;text-align:center">E</th>
+        <th style="background:var(--cilo-f);min-width:40px;text-align:center">F</th>
+        <th>Level</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>GTVP24PPP</strong> (3D Prot.)</td>
+        <td class="cell-covered">1</td>
+        <td class="cell-covered">1</td>
+        <td class="cell-covered">1</td>
+        <td class="cell-covered">1</td>
+        <td class="cell-covered">1</td>
+        <td class="cell-covered">1</td>
+        <td>1 (master ref.)</td>
+      </tr>
+      <tr>
+        <td><strong>GTVB22GL</strong> (Game Lab)</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td>2 (master ref.)</td>
+      </tr>
+      <tr>
+        <td><strong>GTVB22NTE</strong> (New Tech E.)</td>
+        <td class="cell-missing">-</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td>2 (CILO C primary)</td>
+      </tr>
+      <tr>
+        <td><strong>GTVB22NTA</strong> (New Tech A.)</td>
+        <td class="cell-weak">2</td>
+        <td class="cell-weak">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-missing">-</td>
+        <td class="cell-covered">2</td>
+        <td>2 (CILO D primary)</td>
+      </tr>
+      <tr>
+        <td><strong>GTVB23PGD</strong> (Proj. GD)</td>
+        <td class="cell-unknown">2</td>
+        <td class="cell-unknown">2</td>
+        <td class="cell-missing">-</td>
+        <td class="cell-missing">-</td>
+        <td class="cell-unknown">2</td>
+        <td class="cell-missing">-</td>
+        <td>2 (CILO A+E)</td>
+      </tr>
+      <tr>
+        <td><strong>Choice Matrix</strong> (role-based)</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td>2 (calibration)</td>
+      </tr>
+      <tr>
+        <td><strong>Internship</strong> (V1.4)</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td class="cell-covered">2</td>
+        <td>2 (3-pt scale)</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.5rem;">
+    Legend:
+    <span style="display:inline-block;width:14px;height:14px;background:#d4edda;border:1px solid #c3e6cb;vertical-align:middle;border-radius:2px;margin:0 2px"></span> Covered
+    <span style="display:inline-block;width:14px;height:14px;background:#fff3cd;border:1px solid #ffeeba;vertical-align:middle;border-radius:2px;margin:0 2px"></span> Weak/implicit
+    <span style="display:inline-block;width:14px;height:14px;background:#cfe2ff;border:1px solid #b6d4fe;vertical-align:middle;border-radius:2px;margin:0 2px"></span> Expected (rubric pending)
+    <span style="display:inline-block;width:14px;height:14px;background:#e9ecef;border:1px solid #dee2e6;vertical-align:middle;border-radius:2px;margin:0 2px"></span> Missing
+  </p>
+
+  <h3>10.3 Per-OE Details</h3>
+
+  <details>
+    <summary>GTVP24PPP - Project 3D Prototyping and Production (Level 1, Master Reference)</summary>
+    <div class="details-content">
+      <table>
+        <tr><td><strong>Level:</strong></td><td>1 (all CILOs A-F)</td></tr>
+        <tr><td><strong>EC:</strong></td><td>15</td></tr>
+        <tr><td><strong>Format:</strong></td><td>Portfolio (70%) + Demo (30%)</td></tr>
+        <tr><td><strong>Rubric structure:</strong></td><td>Assessment Matrix with Bloom cognitive + affective domain, 0-4 scale</td></tr>
+        <tr><td><strong>Rubric available:</strong></td><td>Yes</td></tr>
+        <tr><td><strong>Bloom emphasis:</strong></td><td>Remembering (0.3) + Comprehending (0.4) at Level 1</td></tr>
+      </table>
+      <p><strong>CILO coverage (new schema):</strong> A (old E, 0.1), B (old A, 0.1), C (old C, 0.2 portfolio+demo), D (old B+D, 0.2+0.1), E (old F, 0.2 portfolio+demo), F (old G, 0.1)</p>
+      <p><strong>Deliverables:</strong> Development Portfolio, working prototype (demo), Assessment Matrix</p>
+      <div class="info-box">
+        <strong>Validation relevance:</strong> Master reference Level 1. Only course unit covering all CILOs at Level 1 in one rubric. Candidates at propaedeutic level are directly validated against this rubric.
+      </div>
+      <p><strong>Translation:</strong> Portfolio evidence from professional practice demonstrating teamwork/planning (A), context analysis (B), experimentation/prototyping (C), technical implementation (D), delivery/demonstration (E) and self-reflection (F). Demo: live demonstration of working product with Q&A on Validation Day. Minimum: score >= 2 per CILO on the 0-4 scale.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>GTVP21PDP - Project Design and Prototyping (Level 1)</summary>
+    <div class="details-content">
+      <table>
+        <tr><td><strong>Level:</strong></td><td>1 (CILO B central, others present)</td></tr>
+        <tr><td><strong>Format:</strong></td><td>Portfolio + Demo + Assessment Matrix</td></tr>
+        <tr><td><strong>Rubric available:</strong></td><td>Yes</td></tr>
+      </table>
+      <p><strong>Validation relevance:</strong> Additional calibration source for CILO B Level 1. GTVP24PPP is primary.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>GTVP21P2D - Project 2D Game Development (Level 1)</summary>
+    <div class="details-content">
+      <table>
+        <tr><td><strong>Level:</strong></td><td>1 (CILO B central via planning/execution/monitoring)</td></tr>
+        <tr><td><strong>Format:</strong></td><td>Portfolio + Demo + Assessment Matrix</td></tr>
+        <tr><td><strong>Rubric available:</strong></td><td>Yes</td></tr>
+      </table>
+      <p><strong>Validation relevance:</strong> Alternative perspective on CILO B (context analysis/problem demarcation).</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>GTVB22GL - Game Lab (Level 2, Master Reference - CONFIRMED)</summary>
+    <div class="details-content">
+      <table>
+        <tr><td><strong>Level:</strong></td><td>2 (all CILOs A-F)</td></tr>
+        <tr><td><strong>EC:</strong></td><td>20</td></tr>
+        <tr><td><strong>Format:</strong></td><td>Portfolio (70%) + Demo (30%)</td></tr>
+        <tr><td><strong>Rubric structure:</strong></td><td>Assessment Matrix with Bloom cognitive + affective domain, 0-4 scale. Old 7-competency schema (A-G).</td></tr>
+        <tr><td><strong>Rubric available:</strong></td><td class="cell-covered" style="font-weight:700">Yes - retrieved June 2026</td></tr>
+        <tr><td><strong>Bloom emphasis:</strong></td><td>Analysing (0.7) + Valuing (0.3) at Level 2</td></tr>
+      </table>
+      <p><strong>CILO coverage (new schema):</strong> A (old E, 0.1), B (old A, 0.1), C (old C, 0.2), D (old B+D, 0.2+0.1=0.3), E (old F, 0.2), F (old G, 0.1)</p>
+      <p><strong>Deliverables:</strong> Development Portfolio, working prototype (demo), Assessment Matrix</p>
+      <div class="info-box">
+        <strong>Validation relevance:</strong> Master reference Level 2. Only course unit covering all CILOs at Level 2 in one rubric, matching the PPP pattern at Level 1. Candidates at main phase level are validated against this rubric.
+      </div>
+      <p><strong>Translation:</strong> Portfolio evidence from professional practice demonstrating teamwork/agile (A), contextual analysis/problem statement (B), creative media experimentation (C), technical implementation + evaluation (D), business solution/innovation (E) and self-development/future self (F). Demo: live demonstration with Q&A on technical and creative choices. Minimum: score >= 2 per CILO.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>GTVB22NTE - New Technology Exploration (Level 2, CILO C primary)</summary>
+    <div class="details-content">
+      <table>
+        <tr><td><strong>Level:</strong></td><td>2 (CILO C central: Exploring and Ideating)</td></tr>
+        <tr><td><strong>Format:</strong></td><td>Development Portfolio (70%) + Demo (30%)</td></tr>
+        <tr><td><strong>Rubric structure:</strong></td><td>5 Learning Outcomes (LO1-LO5), 0-4 scale</td></tr>
+        <tr><td><strong>Rubric available:</strong></td><td>Yes</td></tr>
+        <tr><td><strong>Bloom emphasis:</strong></td><td>Applying (0.4) + Analysing (0.3)</td></tr>
+      </table>
+      <p><strong>CILO coverage (new schema):</strong> Primary C2, secondary B2 (via LO3), D2 (via LO1+LO3), E2 (via LO2), F2 (implicit)</p>
+      <p><strong>Validation relevance:</strong> Primary source for CILO C Level 2. Candidate must experiment, compare, select. Difference from Level 1: iteration and substantiation explicitly required.</p>
+      <p><strong>Translation:</strong> Portfolio evidence - experiments with techniques/tools, iteration history with motivation, concept art, moodboards, prototypes. Demo - prototype in context with explanation of technical and creative choices.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>GTVB22NTA - New Technology Adaptation (Level 2, CILO D primary)</summary>
+    <div class="details-content">
+      <table>
+        <tr><td><strong>Level:</strong></td><td>2 (CILO D central: Executing and Implementing)</td></tr>
+        <tr><td><strong>Format:</strong></td><td>Development Portfolio (70%) + Demo (30%)</td></tr>
+        <tr><td><strong>Rubric structure:</strong></td><td>5 Learning Outcomes (LO1-LO5), 0-4 scale</td></tr>
+        <tr><td><strong>Rubric available:</strong></td><td>Yes</td></tr>
+      </table>
+      <p><strong>CILO coverage (new schema):</strong> Primary D2, secondary A2, B2, C2, E2, F2 (via LO3-LO6)</p>
+      <p><strong>Validation relevance:</strong> Primary source for CILO D Level 2. Candidate must construct technical solutions based on relevant knowledge and stakeholder needs.</p>
+      <p><strong>Translation:</strong> Portfolio evidence - code/assets with iteration log, version control history, technical design choices, debugging/profiling. Demo - presentation with substantiation of technical choices and rejected alternatives.</p>
+    </div>
+  </details>
+
+  <h3>10.4 Standard Assessment Formats</h3>
+  <p>Nearly all CMGT course units use a comparable rubric structure:</p>
+  <ol>
+    <li>Front sheet - candidate details, course unit code, period</li>
+    <li>Assessment sheets per deliverable (portfolio, demonstration, sometimes showcase video, toolbox document)</li>
+    <li>Assessment Matrix - CILOs (A-F) plotted against Bloom's cognitive and affective domain, with weights per cell (0.1, 0.2, 0.3)</li>
+    <li>Score scale: 0 (Absent) - 1 (Insufficient) - 2 (Sufficient) - 3 (Good) - 4 (Excellent)</li>
+    <li>Pass/fail threshold: minimum score 2 per criterion</li>
+  </ol>
+
+  <h3>10.5 Open Actions</h3>
+  <ol>
+    <li><s>CILO schema alignment</s> - RESOLVED: established schema 21 May 2026 is authoritative</li>
+    <li><s>Game Lab rubric ophalen</s> - DONE: retrieved and analysed. Confirmed as master reference Level 2.</li>
+    <li><s>Choice Matrix, Y1 Template, Internship rubrics</s> - DONE: retrieved and mapped. Provide additional calibration material.</li>
+    <li><strong>Rubrics still to retrieve (priority 2):</strong> GTVB23PGD (Project Game Dev), GTVB23FTGP (Game Programming) - non-critical since Game Lab resolves all Level 2 gaps</li>
+    <li><strong>Rubric translation:</strong> existing rubrics (GTVP24PPP, NTE, NTA, Game Lab) to be rewritten to new CILO schema</li>
+    <li><strong>CILOs to rubrics:</strong> established CILOs must still be translated into assessment forms (action curriculum committee + Peter)</li>
+    <li><strong>Martin's feedback from Den Helder:</strong> input needed on entry level and learning questions of candidates (expected Friday 20 June)</li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 11: RUBRIC-CILO MAPPING -->
+<!-- ============================================================ -->
+<div class="section" id="sec-rubric-mapping">
+  <h2>11. Rubric-CILO Mapping</h2>
+
+  <h3>11.1 Translation Key</h3>
+  <table>
+    <thead>
+      <tr><th>Old (TER 2025-2026)</th><th>New (established May 2026)</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>A: Contextualising and Framing</td><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span> Contextualising and Framing</td><td>Name retained, letter shifted</td></tr>
+      <tr><td>B: Developing and Programming</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span> Executing and Implementing</td><td>Merged with old D</td></tr>
+      <tr><td>C: Visualising and Prototyping</td><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span> Exploring and Ideating</td><td>Renamed, letter retained</td></tr>
+      <tr><td>D: Inquiring and Evaluating</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span> Executing and Implementing</td><td>Merged with old B</td></tr>
+      <tr><td>E: Organising and Implementing</td><td><span class="cilo-pill" style="background:var(--cilo-a)">A</span> Organising and Managing</td><td>Renamed, letter shifted</td></tr>
+      <tr><td>F: Futures Innovating</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span> Futures Innovating</td><td>Name retained, letter shifted</td></tr>
+      <tr><td>G: Self-fashioning</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span> Self-Fashioning</td><td>Name retained, letter shifted</td></tr>
+    </tbody>
+  </table>
+
+  <h3>11.2 Master Summary Table</h3>
+  <div style="overflow-x:auto">
+  <table>
+    <thead>
+      <tr><th>OE Code</th><th>Course Unit</th><th>Level</th><th>Rubric</th><th>New CILOs Covered</th><th>Gaps</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>GTVP24PPP</td><td>Project 3D Prototyping and Production</td><td>1</td><td class="cell-covered">Yes</td>
+        <td>A1, B1, C1, D1, E1, F1</td><td>None - all CILOs</td>
+      </tr>
+      <tr>
+        <td>GTVP21PDP</td><td>Project Design and Prototyping</td><td>1</td><td class="cell-covered">Yes</td>
+        <td>A1, B1, C1, D1, E1, F1</td><td>None - all CILOs</td>
+      </tr>
+      <tr>
+        <td>GTVP21P2D</td><td>Project 2D Game Development</td><td>1</td><td class="cell-covered">Yes</td>
+        <td>A1, B1, C1, D1, E1, F1</td><td>None - all CILOs</td>
+      </tr>
+      <tr>
+        <td>GTVB22NTE</td><td>New Technology Exploration</td><td>2</td><td class="cell-covered">Yes</td>
+        <td>B2, C2, D2, E2, F2</td><td>A2 missing</td>
+      </tr>
+      <tr>
+        <td>GTVB22NTA</td><td>New Technology Adaptation</td><td>2</td><td class="cell-covered">Yes</td>
+        <td>A2, B2, C2, D2, F2</td><td>E2 missing</td>
+      </tr>
+      <tr>
+        <td>GVTB22ELAI</td><td>Elective AI</td><td>2</td><td class="cell-covered">Yes</td>
+        <td>C2, D2, E2</td><td>A2, B2, F2 missing</td>
+      </tr>
+      <tr>
+        <td>GTVB22GL</td><td>Game Lab</td><td>2</td><td class="cell-covered">Yes</td>
+        <td>A2, B2, C2, D2, E2, F2</td><td>None - all CILOs (master ref. L2)</td>
+      </tr>
+      <tr>
+        <td>GTVB23PGD</td><td>Project Game Design and Dev</td><td>2</td><td style="background:#fce4ec;color:#721c24;font-weight:700;text-align:center">No</td>
+        <td>A2, B2, E2 (expected)</td><td><strong>Rubric to retrieve (prio 2)</strong></td>
+      </tr>
+      <tr>
+        <td>GTVB23FTGP</td><td>Game Programming</td><td>2</td><td style="background:#fce4ec;color:#721c24;font-weight:700;text-align:center">No</td>
+        <td>B2, C2, D2, E2 (expected)</td><td><strong>Rubric to retrieve (prio 2)</strong></td>
+      </tr>
+      <tr>
+        <td>GTVB22CM</td><td>Choice Matrix (role-based)</td><td>2</td><td class="cell-covered">Yes</td>
+        <td>A2, B2, C2, D2, E2, F2</td><td>None - calibration reference</td>
+      </tr>
+      <tr>
+        <td>GTVB22Y1T</td><td>Y1 Assessment Template</td><td>1</td><td class="cell-covered">Yes</td>
+        <td>A1, E1, F1 + 2 role-based</td><td>Partial - role-based selection</td>
+      </tr>
+      <tr>
+        <td>GTVB23INT</td><td>Internship (V1.4)</td><td>2</td><td class="cell-covered">Yes</td>
+        <td>A2-F2 (specialization + mandatory)</td><td>3-point scale (different from 0-4)</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>11.3 Per-Rubric Detailed Mapping</h3>
+
+  <details>
+    <summary>GTVP24PPP - Project 3D Prototyping and Production (Level 1, Master Reference)</summary>
+    <div class="details-content">
+      <p><strong>Assessment format:</strong> Portfolio (70%) + Demonstration (30%), Score scale 0-4.</p>
+
+      <h4>Demonstration (30%)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>Criterion</th><th>Old CILO</th><th>New CILO</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Demo-1</td><td>Competence B: The student can choose appropriate technical solutions to complex problems, constructs these solutions and can alter and differentiate these using identified improvements.</td><td>B</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>Focus on working prototype and technical choices</td></tr>
+          <tr><td>Demo-2</td><td>Competence C: The student employs appropriate visualisation and prototyping techniques to elaborate digital prototypes.</td><td>C</td><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span></td><td>Concepting choices, visual techniques, stakeholder needs</td></tr>
+          <tr><td>Demo-3</td><td>Competence F: The student experiments with innovative concepts and solutions and reflects upon their impacts and consequences to model a realisable solution.</td><td>F</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span></td><td>Selection from alternatives, consequences of iterations</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>Development Portfolio (70%)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>Criterion</th><th>Old CILO</th><th>New CILO</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Port-1</td><td>Competence A: Context and Framing - analyses assumptions, considers contextual factors, relates concepts to relevant theory and user needs</td><td>A</td><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span></td><td>Concepting research, target audience research</td></tr>
+          <tr><td>Port-2</td><td>Competence B: Developing and Programming - choose appropriate technical solutions, construct and alter them</td><td>B</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>Game development tools and techniques, code quality</td></tr>
+          <tr><td>Port-3</td><td>Competence C: Visualising and Prototyping - employs appropriate visualisation and prototyping techniques</td><td>C</td><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span></td><td>Visualisation techniques, coherent visual style</td></tr>
+          <tr><td>Port-4</td><td>Competence D: Inquiring and Evaluating - apply appropriate UX and evaluation methods</td><td>D</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>Evaluation research, patterns lead to iterations. <strong>Merged with old B in new D.</strong></td></tr>
+          <tr><td>Port-5</td><td>Competence E: Organising and Implementing - work in process-based project team</td><td>E</td><td><span class="cilo-pill" style="background:var(--cilo-a)">A</span></td><td>Teamwork, deadlines, initiative, Agile/Scrum</td></tr>
+          <tr><td>Port-6</td><td>Competence F: Futures Innovating - experiments with innovative concepts</td><td>F</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span></td><td>Game design tools, synthesis of tools beyond programme</td></tr>
+          <tr><td>Port-7</td><td>Competence G: Self-fashioning - takes responsibility for own learning process</td><td>G</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span></td><td>Self-reflection, learning process, ethical frameworks</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <p><strong>Assessment Matrix weights (new CILO):</strong> A=0.1, B=0.1, C=0.2, D=0.3 (old B 0.2 + old D 0.1), E=0.2, F=0.1. Total: 1.0.</p>
+      <div class="info-box">
+        <strong>Note on D merger:</strong> New CILO D gets weight 0.3 in PPP (was 0.2 for old B + 0.1 for old D separately). Confirms D is the focal CILO in this assessment.
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>GTVB22NTE - New Technology Exploration (Level 2)</summary>
+    <div class="details-content">
+      <h4>Portfolio (70%)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>Criterion</th><th>Old refs</th><th>New CILO</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Port-LO1</td><td>Game Technologies: compares, experiments with and selects appropriate technical solutions</td><td>B1,B3,F2</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span>+<span class="cilo-pill" style="background:var(--cilo-c)">C</span></td><td>Primarily D (technical construction), secondarily C (experimentation)</td></tr>
+          <tr><td>Port-LO2</td><td>Creative Media: experiments with visualisation techniques, extrapolates improvements</td><td>C1,C3,D1</td><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span>+<span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>Primarily C</td></tr>
+          <tr><td>Port-LO3</td><td>21st Century Skills: experiments with technological trends, considers contextual factors</td><td>A2,A3,F1</td><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span>+<span class="cilo-pill" style="background:var(--cilo-e)">E</span></td><td>Primarily B (contextual factors), secondarily E (realisable solution)</td></tr>
+          <tr><td>Port-LO4</td><td>Self-Development: analyses assumptions, evaluates team performance</td><td>A1,G2</td><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span>+<span class="cilo-pill" style="background:var(--cilo-f)">F</span></td><td>Primarily F (self-development, team reflection)</td></tr>
+          <tr><td>Port-LO5</td><td>Career Development: knows strengths/weaknesses, blueprints career</td><td>F3,G1</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span>+<span class="cilo-pill" style="background:var(--cilo-e)">E</span></td><td>Primarily F</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>Demo (30%)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>Criterion</th><th>Old refs</th><th>New CILO</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Demo-LO1</td><td>Game Technology: technical solutions construct</td><td>B1,B3</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>Working prototype</td></tr>
+          <tr><td>Demo-LO2</td><td>21st Century Skills: contextual factors, user needs</td><td>A2,A3</td><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span></td><td>Communication and synthesis</td></tr>
+          <tr><td>Demo-LO3</td><td>Demonstration: employing prototyping methods</td><td>B2,C2,E1</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span></td><td>Presentation to stakeholders</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <p><strong>New CILO weight summary:</strong> B=0.2, C=0.2, D=0.3, E=0.1, F=0.2. CILO A missing.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>GTVB22NTA - New Technology Adaptation (Level 2)</summary>
+    <div class="details-content">
+      <h4>Portfolio (70%)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>Criterion</th><th>Old refs</th><th>New CILO</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Port-LO1</td><td>Game Technology: construct and iterate technical solutions</td><td>A3,B1,B2</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span>+<span class="cilo-pill" style="background:var(--cilo-b)">B</span></td><td>Primarily D</td></tr>
+          <tr><td>Port-LO2</td><td>Creative Media: examine perspectives, elaborate digital prototype</td><td>A1,C1,C3</td><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span>+<span class="cilo-pill" style="background:var(--cilo-b)">B</span></td><td>Primarily C</td></tr>
+          <tr><td>Port-LO3</td><td>UX: considers contextual factors, applies evaluation methods</td><td>A2,D1,D2</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span>+<span class="cilo-pill" style="background:var(--cilo-b)">B</span></td><td>Primarily D (evaluation methods, UX)</td></tr>
+          <tr><td>Port-LO4</td><td>Self-Development: manages learning process, evaluates team performance</td><td>G1,G2</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span></td><td>Pure F mapping. But contains A-elements (team facilitation)</td></tr>
+          <tr><td>Port-LO5</td><td>Career Development: builds network, chooses channels to connect</td><td>E2,G3</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span>+<span class="cilo-pill" style="background:var(--cilo-a)">A</span></td><td>Primarily F</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>Demo (30%)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>Criterion</th><th>Old refs</th><th>New CILO</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Demo-LO1</td><td>Game Technology: construct and iterate technical solutions</td><td>B1,B2</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>Working prototype</td></tr>
+          <tr><td>Demo-LO2</td><td>UX: contextual factors, evaluation methods</td><td>D1,D2</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>UX testing on prototype</td></tr>
+          <tr><td>Demo-LO3</td><td>Demonstration: experiments with solutions, demonstrates added value</td><td>E1,E3,F3</td><td><span class="cilo-pill" style="background:var(--cilo-a)">A</span>+<span class="cilo-pill" style="background:var(--cilo-e)">E</span></td><td>"Planned and managed process" = A, "demonstrates added value" = E</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <p><strong>New CILO weight summary:</strong> A=0.1, C=0.2, D=0.5, F=0.2. CILO B missing as dominant. CILO E missing as dominant.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>GTVB22GL - Game Lab (Level 2, Master Reference)</summary>
+    <div class="details-content">
+      <div class="info-box">
+        <strong>Master reference Level 2.</strong> Game Lab covers all 6 CILOs at Level 2 with the same structure as PPP at Level 1. This resolves the A2 and E2 gaps that existed before this rubric was retrieved.
+      </div>
+      <p><strong>Assessment format:</strong> Portfolio (70%) + Demonstration (30%), Score scale 0-4.</p>
+      <p><strong>Note:</strong> Front sheet shows OE code GTVP22NTE but content is the Game Lab assessment. The rubric uses the old 7-competency schema (A-G).</p>
+
+      <h4>Demonstration (30%)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>Criterion</th><th>Old CILO</th><th>New CILO</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Demo-1</td><td>Developing and Programming: choose appropriate technical solutions, construct and alter them</td><td>B</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>Technical prototype demonstration, functionality</td></tr>
+          <tr><td>Demo-2</td><td>Visualising and Prototyping: creative media content in context of audience and purpose</td><td>C</td><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span></td><td>Creative media content, context awareness</td></tr>
+          <tr><td>Demo-3</td><td>Futures Innovating: alternate perspectives, business value of solution</td><td>F</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span></td><td>Business value, alternate perspectives, divergent ideas</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>Development Portfolio (70%)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>Criterion</th><th>Old CILO</th><th>New CILO</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Port-1</td><td>Contextualising and Framing: problem statement with contextual factors</td><td>A</td><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span></td><td>Problem statement construction, contextual factors</td></tr>
+          <tr><td>Port-2</td><td>Developing and Programming: technical solutions addressing problem</td><td>B</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>Technical implementation addressing contextual factors</td></tr>
+          <tr><td>Port-3</td><td>Visualising and Prototyping: creative media techniques and methodology</td><td>C</td><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span></td><td>Creative media techniques, methodology synthesis</td></tr>
+          <tr><td>Port-4</td><td>Inquiring and Evaluating: evidence organisation, patterns, improvements</td><td>D</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td><td>Evidence organisation, pattern identification. <strong>Merged with old B in new D.</strong></td></tr>
+          <tr><td>Port-5</td><td>Organising and Implementing: team engagement, agile, value deployment</td><td>E</td><td><span class="cilo-pill" style="background:var(--cilo-a)">A</span></td><td>Team engagement, facilitating contributions, deployment to channels</td></tr>
+          <tr><td>Port-6</td><td>Futures Innovating: business solutions, alternatives, consequences</td><td>F</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span></td><td>Business solution selection, consequences, innovation</td></tr>
+          <tr><td>Port-7</td><td>Self-Fashioning: self-development, future self, learning process</td><td>G</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span></td><td>Self-assessment, contextual awareness, future self-visioning</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <p><strong>Assessment Matrix weights (new CILO):</strong> A=0.1, B=0.1, C=0.2, D=0.3 (old B 0.2 + old D 0.1), E=0.2, F=0.1. Total: 1.0.</p>
+      <div class="info-box">
+        <strong>Note on D merger:</strong> Same pattern as PPP - new CILO D gets weight 0.3 (old B 0.2 + old D 0.1). Confirms D as the focal CILO across both Level 1 (PPP) and Level 2 (Game Lab).
+      </div>
+      <div class="info-box warning">
+        <strong>Validation relevance:</strong> Master reference Level 2. All CILOs at Level 2 covered in a single rubric, matching the PPP pattern at Level 1. Candidates at main phase level are validated against this rubric.
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Choice Matrix - Role-Based Assessment (Level 2, Calibration Reference)</summary>
+    <div class="details-content">
+      <p><strong>Assessment format:</strong> CBI (Competency-Based Interview), 0-4 scale.</p>
+      <p><strong>Concept:</strong> Students select team roles (CEO, Scrum Master, Lead Developer, Senior Designer, etc.) and are assessed on competencies matching their chosen role. Contains detailed rubric descriptors for ALL old A-G sub-competencies.</p>
+
+      <h4>Role-to-Competency Mapping</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Role</th><th>Must-Have Competencies</th><th>Could-Have</th><th>New CILOs</th></tr></thead>
+        <tbody>
+          <tr><td>CEO / Product Owner</td><td>F3</td><td>A3, E3</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span> <span class="cilo-pill" style="background:var(--cilo-b)">B</span></td></tr>
+          <tr><td>Scrum Master</td><td>G2 + specialization</td><td>A1/B1/C1/D1</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span> <span class="cilo-pill" style="background:var(--cilo-a)">A</span></td></tr>
+          <tr><td>Lead Developer</td><td>A3, B3</td><td>-</td><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span> <span class="cilo-pill" style="background:var(--cilo-d)">D</span></td></tr>
+          <tr><td>Senior Designer</td><td>F2</td><td>A1, D1</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span> <span class="cilo-pill" style="background:var(--cilo-b)">B</span></td></tr>
+          <tr><td>Marketing</td><td>E2</td><td>A2, C1</td><td><span class="cilo-pill" style="background:var(--cilo-a)">A</span> <span class="cilo-pill" style="background:var(--cilo-b)">B</span></td></tr>
+          <tr><td>Community Manager</td><td>G3, D2</td><td>-</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span> <span class="cilo-pill" style="background:var(--cilo-d)">D</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>CILO Coverage (old to new mapping)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Old Competency</th><th>Sub-competencies in rubric</th><th>New CILO</th></tr></thead>
+        <tbody>
+          <tr><td>A: Contextualising and Framing</td><td>A1, A2, A3</td><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span></td></tr>
+          <tr><td>B: Developing and Programming</td><td>B1, B2, B3</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td></tr>
+          <tr><td>C: Visualising and Prototyping</td><td>C1, C2, C3</td><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span></td></tr>
+          <tr><td>D: Inquiring and Evaluating</td><td>D1, D2</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td></tr>
+          <tr><td>E: Organising and Implementing</td><td>E2, E3</td><td><span class="cilo-pill" style="background:var(--cilo-a)">A</span></td></tr>
+          <tr><td>F: Futures Innovating</td><td>F2, F3</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span></td></tr>
+          <tr><td>G: Self-Fashioning</td><td>G2, G3</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="info-box warning">
+        <strong>Validation relevance:</strong> Calibration reference. The role-based structure provides detailed rubric descriptors for all old A-G sub-competencies at Level 2, making it valuable for assessor calibration and for understanding how competencies manifest in specific professional roles.
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Y1 Assessment Matrix Rubric Template (Level 1, Role-Based)</summary>
+    <div class="details-content">
+      <p><strong>Assessment format:</strong> CBI (100%), 0-4 scale.</p>
+      <p><strong>Concept:</strong> Base competencies E1 (new A), F1 (new E), G1 (new F) at 20% each, plus 2 self-selected competencies based on chosen team role. Shows the role-based learning model used in Year 1.</p>
+
+      <h4>Base Competencies (mandatory, 60% total)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Old Competency</th><th>Criterion</th><th>New CILO</th><th>Weight</th></tr></thead>
+        <tbody>
+          <tr><td>E1: Organising</td><td>Plan, implement, monitor and manage process-based projects in a team</td><td><span class="cilo-pill" style="background:var(--cilo-a)">A</span></td><td>20%</td></tr>
+          <tr><td>F1: Futures</td><td>Experiment with new technological trends, model a realisable solution</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span></td><td>20%</td></tr>
+          <tr><td>G1: Self-Fashioning</td><td>Manage own development, formulate learning needs, reflect on learning process</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span></td><td>20%</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>Self-Selected Competencies (2 x 20% = 40%)</h4>
+      <p>Students select 2 additional competencies based on their chosen role from the role matrix. Available roles include: CEO, Scrum Master, Lead Developer, Senior Designer, Marketing, Community Manager, and various junior/senior specialisations.</p>
+
+      <div class="info-box">
+        <strong>Validation relevance:</strong> Supplementary reference for Level 1. Demonstrates the role-based learning model. The mandatory base covers CILOs A, E and F; the role selection can cover any of A-F depending on chosen role.
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Internship Rubric V1.4 (Level 2, All CILOs)</summary>
+    <div class="details-content">
+      <div class="info-box warning">
+        <strong>Different scale:</strong> This rubric uses a 3-point scale (Excellent / Sufficient / Not sufficient) rather than the standard 0-4 scale. Keep this in mind when comparing with other rubrics.
+      </div>
+      <p><strong>Prerequisites:</strong> Minimum 20 calendar weeks, active connection to CMGT community (twice), final presentation at company.</p>
+
+      <h4>Specialisation Choice (choose one of A-D)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Competency</th><th>Focus</th><th>Old CILO</th><th>New CILO</th></tr></thead>
+        <tbody>
+          <tr><td>A: Contextualising and Framing</td><td>Design track - stakeholder analysis, user context, design requirements</td><td>A</td><td><span class="cilo-pill" style="background:var(--cilo-b)">B</span></td></tr>
+          <tr><td>B: Developing and Programming</td><td>Programming track - technical solutions, tool adaptation, problem solving</td><td>B</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td></tr>
+          <tr><td>C: Visualising and Prototyping</td><td>Art track - visualisation techniques, prototyping methods</td><td>C</td><td><span class="cilo-pill" style="background:var(--cilo-c)">C</span></td></tr>
+          <tr><td>D: Inquiring and Evaluating</td><td>Testing track - evaluation methods, UX practices</td><td>D</td><td><span class="cilo-pill" style="background:var(--cilo-d)">D</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4>Mandatory Competencies (E, F, G)</h4>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Competency</th><th>Focus</th><th>Old CILO</th><th>New CILO</th></tr></thead>
+        <tbody>
+          <tr><td>E: Organising and Implementing</td><td>Planning, scheduling, communication, solution strategies</td><td>E</td><td><span class="cilo-pill" style="background:var(--cilo-a)">A</span></td></tr>
+          <tr><td>F: Futures Innovating</td><td>New techniques, experimentation, contribution to company innovation</td><td>F</td><td><span class="cilo-pill" style="background:var(--cilo-e)">E</span></td></tr>
+          <tr><td>G: Self-Fashioning</td><td>Teamwork, self-reflection, networking, portfolio building</td><td>G</td><td><span class="cilo-pill" style="background:var(--cilo-f)">F</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="info-box">
+        <strong>Validation relevance:</strong> Covers all CILOs A-F through specialisation + mandatory competencies. The 3-point scale and internship context make it primarily useful as a calibration reference rather than a direct assessment tool for the validation track. The detailed rubric descriptors provide valuable context for what "sufficient" and "excellent" look like in a real-world work context.
+      </div>
+    </div>
+  </details>
+
+  <h3>11.4 Gap Analysis (updated June 2026)</h3>
+
+  <div class="info-box">
+    <strong>Major update:</strong> With the Game Lab rubric now available, the A2 and E2 gaps are RESOLVED. Game Lab covers all 6 CILOs at Level 2.
+  </div>
+
+  <h4>Rubric status</h4>
+  <ol>
+    <li><s><strong>GTVB22GL - Game Lab</strong> (20 EC, Level 2, all CILOs A2-F2)</s> - RETRIEVED. Confirmed as master reference Level 2. All gaps resolved.</li>
+    <li><s><strong>Choice Matrix rubric</strong></s> - RETRIEVED. Role-based assessment with all old A-G sub-competencies. Calibration reference.</li>
+    <li><s><strong>Y1 Assessment Template</strong></s> - RETRIEVED. Role-based Level 1 template with base competencies E1, F1, G1.</li>
+    <li><s><strong>Internship Rubric V1.4</strong></s> - RETRIEVED. 3-point scale, covers all old A-G. Calibration reference.</li>
+    <li><strong>GTVB23PGD - Project Game Design and Development</strong> (Level 2) - Still missing, but non-critical since Game Lab resolves all Level 2 gaps.</li>
+    <li><strong>GTVB23FTGP - Game Programming</strong> (Level 2) - Still missing, but non-critical since Game Lab resolves all Level 2 gaps.</li>
+  </ol>
+
+  <h4>CILO gaps per level</h4>
+  <p><strong>Level 1:</strong> No gaps. All CILOs (A-F) fully covered by minimum 2 rubrics.</p>
+
+  <p><strong>Level 2:</strong></p>
+  <table>
+    <thead><tr><th>CILO</th><th>Previous status</th><th>Current status</th><th>Resolution</th></tr></thead>
+    <tbody>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-a)">A2</span></td><td style="color:var(--score-0);font-weight:600">Was: High gap</td><td class="cell-covered">Resolved</td><td>Game Lab Port-5 (old E criterion) provides explicit team engagement + agile assessment</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-e)">E2</span></td><td style="color:var(--score-0);font-weight:600">Was: High gap</td><td class="cell-covered">Resolved</td><td>Game Lab Port-6 + Demo-3 (old F criterion) provides explicit business solution + innovation assessment</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-b)">B2</span></td><td style="color:var(--score-1);font-weight:600">Was: Moderate</td><td class="cell-covered">Resolved</td><td>Game Lab Port-1 (old A criterion) provides explicit contextualising assessment</td></tr>
+      <tr><td><span class="cilo-pill" style="background:var(--cilo-f)">F2</span></td><td style="color:var(--score-2);font-weight:600">Was: Low</td><td class="cell-covered">Resolved</td><td>Game Lab Port-7 (old G criterion) plus NTE/NTA coverage</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Level 3:</strong> No rubrics available. Level 3 is covered by graduation (Graduation Manual). Outside scope of this framework.</p>
+
+  <h3>11.5 Ambiguities for Curriculum Committee Discussion</h3>
+  <ol>
+    <li><strong>Old B vs old D to new D:</strong> Old schema had separate criteria for B and D. In new D these are merged. Rubrics that scored B and D separately (e.g. PPP Portfolio criteria 2 and 4) must now fall under a single D criterion. Question: merge old B and D criteria into one, or keep as sub-criteria within D?</li>
+    <li><strong>P2D Port-LO4 (G2 Teamwork):</strong> Content about team facilitation fits better with CILO A than F. Proposal: relocate to A.</li>
+    <li><strong>ELAI Tool-3 (E3):</strong> Content about justifying added value fits better with new E (delivering to stakeholders) than new A.</li>
+    <li><strong>NTE/NTA Demonstration criteria:</strong> Combines elements of A (process), E (presenting to stakeholders) and C (prototyping). Core question: is it about delivering the product (E) or managing the process (A)?</li>
+  </ol>
+
+  <h3>11.6 Recommendations for Rubric Rewriting</h3>
+  <ol>
+    <li><strong>GTVP24PPP as template:</strong> Most complete rubric, should be rewritten first to new CILO schema.</li>
+    <li><strong>D criteria need elaboration:</strong> Because old B and old D are merged, D criterion must be broader. Proposal: two sub-criteria within D: D.1 Technical construction and implementation (formerly old B), D.2 Evaluation and iteration (formerly old D).</li>
+    <li><strong>A criteria need strengthening at Level 2:</strong> Current Level 2 rubrics barely have A as explicit criterion. Teamwork, process management and Agile methodologies must be explicit.</li>
+    <li><strong>E criteria need specification:</strong> E is often implicit through demonstration criteria. Must become more explicit about channel selection, stakeholder communication, deployment, value creation.</li>
+    <li><strong>Weights to recalculate:</strong> Due to B+D merger, D gets weight 0.3 in PPP while others are 0.1-0.2. Must be consciously chosen or redistributed.</li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 12: EVIDENCE REFERENCE -->
+<!-- ============================================================ -->
+<div class="section" id="sec-evidence">
+  <h2>12. Evidence Reference</h2>
+  <p>Complete evidence catalogue organised by CILO. Use this as a reference when reviewing candidate portfolios.</p>
+
+  <details class="cilo-card cilo-a">
+    <summary><span class="cilo-badge" style="background:var(--cilo-a)">A</span> Organising and Managing - Evidence Catalogue</summary>
+    <div class="details-content">
+      <ul>
+        <li>Group Contract/Cooperation agreement and discussion</li>
+        <li>Team Canvas, Team Analysis, Team Building Exercise</li>
+        <li>Communication/Organisation Tools</li>
+        <li>Evidence of Supporting Others</li>
+        <li>Project planning, Project Management (e.g. Agile working methods)</li>
+        <li>Evidence of taking initiative in team</li>
+        <li>Diaries or accounts of what happened</li>
+        <li>Lean Canvas Retrospective, Business Model Canvas</li>
+        <li>Milestone planning, Business planning</li>
+        <li>Scrum related material, Reflection on Scrum Roles</li>
+        <li>User Stories, Sprint planning</li>
+        <li>Sprint Reviews (with Client), Burndown Chart</li>
+        <li>Retrospectives</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="cilo-card cilo-b">
+    <summary><span class="cilo-badge" style="background:var(--cilo-b)">B</span> Contextualising and Framing - Evidence Catalogue</summary>
+    <div class="details-content">
+      <ul>
+        <li>Data analysis of target audience</li>
+        <li>Focus groups with target audience</li>
+        <li>Interviews with target audience</li>
+        <li>Other types of field research</li>
+        <li>Pictures + explanation of research activities</li>
+        <li>Conceptual models, Causal Layered Analysis visualised (Iceberg, Tree)</li>
+        <li>Document with CLA connection to Project</li>
+        <li>Document analysing assumptions behind Future Trends</li>
+        <li>Application of information behind Future Trends</li>
+        <li>Materials from classes informing the project</li>
+        <li>Visualisations of theories to compare/select solutions</li>
+        <li>Backcasting documentation</li>
+        <li>Classification of games documentation</li>
+        <li>Framing through Existing Models</li>
+        <li>Value Proposition Canvas, Empathy Map/Persona</li>
+        <li>4 quadrants exercise, Theory of Pervasiveness documented</li>
+        <li>Interview from the future, Artifacts from the future</li>
+        <li>Analysis of key assumptions</li>
+        <li>Superfan screeners, Job/habit stories, Core learning loops</li>
+        <li>Study of Similar Products/Previous Solutions</li>
+        <li>Gamer motivation research and/or TA research</li>
+        <li>Technical Research (design patterns, modelling paradigms, device-specific affordances)</li>
+        <li>Design principles, Design methodologies</li>
+        <li>Problem Definition and Analysis, Research Question, Problem Statement</li>
+        <li>Analysis of Findings, Design Requirements</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="cilo-card cilo-c">
+    <summary><span class="cilo-badge" style="background:var(--cilo-c)">C</span> Exploring and Ideating - Evidence Catalogue</summary>
+    <div class="details-content">
+      <ul>
+        <li>Concept art (illustrations, animations, storyboards, graphic design)</li>
+        <li>Evidence of structured experimentation with game technologies to create prototypes (Lighting, Game Mechanics, networking, input devices, hardware)</li>
+        <li>Working models or code, Created interactive animations or gif animations</li>
+        <li>Video of prototype and experiments with narration</li>
+        <li>3D printing or lasercutting experimentation</li>
+        <li>Digital interactive addons (P5JS, Micro:bit)</li>
+        <li>Tutorials followed/AI models used</li>
+        <li>Sketches or visualisations, Personal Programming Experiments</li>
+        <li>Sketches/Greyboxes of levels and mechanics</li>
+        <li>Visual concepts (characters, level, gameplay mechanics)</li>
+        <li>Stylesheets/moodboards/references</li>
+        <li>Screen captures of experiments, Personal art experiments</li>
+        <li>OnePagers, Use of concepting techniques</li>
+        <li>Flow Charts, MDA tools, MDA framework</li>
+        <li>Story structure and character definitions</li>
+        <li>UI choices and alignment with design brief</li>
+        <li>Diegetic sound design, Other design elements addressing the brief</li>
+        <li>Evidence of structured experimentation (AR, VR)</li>
+        <li>Evidence of selecting appropriate tools</li>
+        <li>Evidence of solving specific technical/functional problem</li>
+        <li>Technical experiments to construct/select solutions</li>
+        <li>Experiments in creating functionality/sub-routines</li>
+        <li>Applicable experiments with tools not covered in course</li>
+        <li>Ideation and Concept Development, Alternative Concepts, One-Pager</li>
+        <li>Project files with description of process/insights/challenges</li>
+        <li>Evidence of API use, Designing/applying Design Patterns (State machines)</li>
+        <li>Lighting (Light probes, baking), Shaders/Particle Systems</li>
+        <li>Complex Rigging, Procedural content generation</li>
+        <li>Experimentation with different engines/frameworks</li>
+        <li>Physics, Full feature or partial feature of product, A.I.</li>
+        <li>Animated UIs in game engine, Modular characters</li>
+        <li>Visual guides/Art bible</li>
+        <li>Style guide and mood boards</li>
+        <li>Interactive design and implementation of UI and menu screens (wireframe, low-fi, hi-fi)</li>
+        <li>Personal art/visualisation experiments</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="cilo-card cilo-d">
+    <summary><span class="cilo-badge" style="background:var(--cilo-d)">D</span> Executing and Implementing - Evidence Catalogue</summary>
+    <div class="details-content">
+      <h4>Constructive (building/programming)</h4>
+      <ul>
+        <li>Assets list, Iterations in design/development process</li>
+        <li>2D Visuals (sprites, spritesheets, tilesheets, animation, UI, effects)</li>
+        <li>3D Models (references, iteration, wireframe, UV, textures, skinning, animation, LOD)</li>
+        <li>Audio (recordings, effect sounds, music, interactive sound design)</li>
+        <li>Animations (planning, recording, skinning, state machines)</li>
+        <li>Game Mechanics (design, implementation, in-game footage)</li>
+        <li>Gifs/Videos of gameplay</li>
+        <li>Interaction Diagrams (Flowcharts/Use Cases)</li>
+        <li>Visual representation of Game Mechanics, Project files</li>
+        <li>Lighting results (light design, lightmaps, render pipeline)</li>
+        <li>Shaders/Shader Graph/Materials</li>
+        <li>Code (design choices, visual scripts, snippets, testing, API use, state machines, unit tests)</li>
+        <li>Version control (GitHub history, merge conflicts, branches)</li>
+        <li>Profiling/Debugging solutions</li>
+        <li>Used workflow documentation</li>
+        <li>Use of tools (Unity, Unreal, Substance Painter, Adobe Premiere, VSCode)</li>
+        <li>Procedural generation</li>
+        <li>Evidence of user feedback and how it was used</li>
+        <li>Game Design Documents, Interactive menus</li>
+        <li>Optimizations (performance measurements, poly count, hardware performance)</li>
+        <li>Technical design documents (Flow Charts, UML, Interaction Diagrams)</li>
+        <li>Composition (camera choices), Post effects</li>
+        <li>Game analytics, Hardware use (Arduino, custom PCBs)</li>
+        <li>Creative Writing (scripts, dialogue, character sheets, narrative design)</li>
+      </ul>
+
+      <h4>Evaluative (testing/researching)</h4>
+      <ul>
+        <li>Evaluation Process (test plans, research logs, transcripts, testing sessions, analysis)</li>
+        <li>Evidence of evaluative research (focus group, interview, fly on wall)</li>
+        <li>Evidence of personal role in evaluative research</li>
+        <li>Summaries/analyses/conclusions from evaluative research</li>
+        <li>Videos of testing sessions</li>
+        <li>Usability Testing</li>
+        <li>Verification of compliance with requirements</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="cilo-card cilo-e">
+    <summary><span class="cilo-badge" style="background:var(--cilo-e)">E</span> Futures Innovating - Evidence Catalogue</summary>
+    <div class="details-content">
+      <ul>
+        <li>Demonstration presentations including: appropriate/professional style, appropriate/professional appearance, clear insight into the concept, completed prototype, unique selling points</li>
+        <li>Evidence of client relationship management including: Communication surrounding Design Brief, Demo with Client/Stakeholder, Hand off to Client/Stakeholder, Client Communications (incl. Conclusions), Implementation Plan</li>
+        <li>Final product as executable or build</li>
+        <li>Video or trailer demonstrating full functionality</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="cilo-card cilo-f">
+    <summary><span class="cilo-badge" style="background:var(--cilo-f)">F</span> Self-Fashioning - Evidence Catalogue</summary>
+    <div class="details-content">
+      <ul>
+        <li>Critical Reflection (Self-assessment Tools, Model Based Reflection, Future Self-Visioning, Learning portfolios, Goal setting, Pathway Mapping, Digital Storytelling)</li>
+        <li>Personal and Professional Growth</li>
+        <li>Personal Learning Goals, Reflection on previous portfolios</li>
+        <li>Reflective Journals, Reflective Essays/Reports</li>
+        <li>SMART Goals</li>
+        <li>Learning Communities, Reflection on feedback from teammates/peers/stakeholders</li>
+        <li>Reflection on shared sense making</li>
+        <li>Influence on team dynamic</li>
+        <li>Planning (Use a Planning System, Set Clear Achievable Goals, Prioritise Tasks, Use Checklists, Review Progress Weekly, Plan Weekly Adjust Daily, Build a Balanced Routine, Identify Peak Productivity Time)</li>
+        <li>Visual Mapping</li>
+        <li>Career Development (Analysis of qualities, Analysis of job vacancies, Showcase Portfolio Iteration, Evidence of Internship Preparation, Evidence of networking activities)</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+</main>
+
+<!-- Back to Top Button -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">&#9650;</button>
+
+<!-- ============================================================ -->
+<!-- JavaScript -->
+<!-- ============================================================ -->
+<script>
+(function() {
+  'use strict';
+
+  // ---- Sidebar toggle (mobile) ----
+  var hamburger = document.getElementById('hamburgerBtn');
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('sidebarOverlay');
+
+  function openSidebar() {
+    sidebar.classList.add('open');
+    overlay.classList.add('active');
+  }
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('active');
+  }
+
+  hamburger.addEventListener('click', function() {
+    if (sidebar.classList.contains('open')) {
+      closeSidebar();
+    } else {
+      openSidebar();
+    }
+  });
+
+  overlay.addEventListener('click', closeSidebar);
+
+  // Close sidebar on nav click (mobile)
+  var navLinks = document.querySelectorAll('.sidebar nav a');
+  navLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      if (window.innerWidth <= 900) {
+        closeSidebar();
+      }
+    });
+  });
+
+  // ---- Scrollspy ----
+  var sections = document.querySelectorAll('.section[id], h3[id]');
+  var navItems = document.querySelectorAll('.sidebar nav a[href^="#"]');
+
+  function activateNav() {
+    var scrollPos = window.scrollY + 80;
+    var current = '';
+
+    sections.forEach(function(sec) {
+      if (sec.offsetTop <= scrollPos) {
+        current = sec.getAttribute('id');
+      }
+    });
+
+    navItems.forEach(function(item) {
+      item.classList.remove('active');
+      if (item.getAttribute('href') === '#' + current) {
+        item.classList.add('active');
+      }
+    });
+  }
+
+  var scrollTimeout;
+  window.addEventListener('scroll', function() {
+    if (scrollTimeout) cancelAnimationFrame(scrollTimeout);
+    scrollTimeout = requestAnimationFrame(activateNav);
+  });
+
+  // ---- Back to Top ----
+  var backToTop = document.getElementById('backToTop');
+
+  window.addEventListener('scroll', function() {
+    if (window.scrollY > 400) {
+      backToTop.classList.add('visible');
+    } else {
+      backToTop.classList.remove('visible');
+    }
+  });
+
+  backToTop.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // ---- Search / Filter ----
+  var searchInput = document.getElementById('searchInput');
+  var searchResultCount = document.getElementById('searchResultCount');
+  var allSections = document.querySelectorAll('.section');
+
+  function clearHighlights() {
+    var marks = document.querySelectorAll('mark.search-highlight');
+    marks.forEach(function(m) {
+      var parent = m.parentNode;
+      parent.replaceChild(document.createTextNode(m.textContent), m);
+      parent.normalize();
+    });
+  }
+
+  function highlightText(node, term) {
+    if (node.nodeType === 3) { // Text node
+      var idx = node.textContent.toLowerCase().indexOf(term.toLowerCase());
+      if (idx >= 0) {
+        var span = document.createElement('mark');
+        span.className = 'search-highlight';
+        var mid = node.splitText(idx);
+        var after = mid.splitText(term.length);
+        var clone = mid.cloneNode(true);
+        span.appendChild(clone);
+        mid.parentNode.replaceChild(span, mid);
+        return 1;
+      }
+    } else if (node.nodeType === 1 && node.childNodes && !/(script|style|summary)/i.test(node.tagName) && !node.classList.contains('search-highlight')) {
+      var count = 0;
+      for (var i = 0; i < node.childNodes.length; i++) {
+        count += highlightText(node.childNodes[i], term);
+      }
+      return count;
+    }
+    return 0;
+  }
+
+  var debounceTimer;
+  searchInput.addEventListener('input', function() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function() {
+      var term = searchInput.value.trim();
+      clearHighlights();
+
+      if (term.length < 2) {
+        allSections.forEach(function(s) { s.classList.remove('search-hidden'); });
+        searchResultCount.style.display = 'none';
+        return;
+      }
+
+      var visibleCount = 0;
+      allSections.forEach(function(s) {
+        var text = s.textContent.toLowerCase();
+        if (text.indexOf(term.toLowerCase()) >= 0) {
+          s.classList.remove('search-hidden');
+          highlightText(s, term);
+          visibleCount++;
+          // Open details that contain the match
+          var detailsEls = s.querySelectorAll('details');
+          detailsEls.forEach(function(d) {
+            if (d.textContent.toLowerCase().indexOf(term.toLowerCase()) >= 0) {
+              d.open = true;
+            }
+          });
+        } else {
+          s.classList.add('search-hidden');
+        }
+      });
+
+      searchResultCount.textContent = visibleCount + ' section' + (visibleCount !== 1 ? 's' : '') + ' found';
+      searchResultCount.style.display = 'block';
+    }, 250);
+  });
+
+  // ---- Print: expand all details ----
+  window.addEventListener('beforeprint', function() {
+    document.querySelectorAll('details').forEach(function(d) { d.open = true; });
+  });
+
+  // Initial scrollspy
+  activateNav();
+})();
+</script>
+
+</body>
+</html>
